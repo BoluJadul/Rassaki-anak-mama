@@ -1,9 +1,10 @@
 {
+  "id": "/Rassaki-anak-mama/admin.html",
   "name": "Admin Rasaki Anak Mama",
   "short_name": "Admin Rasaki",
   "description": "Panel Admin pesanan dan produk Rasaki Anak Mama.",
-  "start_url": "./admin.html",
-  "scope": "./",
+  "start_url": "/Rassaki-anak-mama/admin.html",
+  "scope": "/Rassaki-anak-mama/admin.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f7f5",

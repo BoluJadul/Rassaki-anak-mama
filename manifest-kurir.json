@@ -1,9 +1,10 @@
 {
+  "id": "/Rassaki-anak-mama/kurir.html",
   "name": "Kurir Rasaki Anak Mama",
   "short_name": "Kurir Rasaki",
   "description": "Aplikasi pengantaran kurir Rasaki Anak Mama.",
-  "start_url": "./kurir.html",
-  "scope": "./",
+  "start_url": "/Rassaki-anak-mama/kurir.html",
+  "scope": "/Rassaki-anak-mama/kurir.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f7f5",

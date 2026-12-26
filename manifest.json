@@ -1,9 +1,10 @@
 {
+  "id": "/Rassaki-anak-mama/index.html",
   "name": "Rasaki Anak Mama",
   "short_name": "Rasaki Mama",
   "description": "Pesan bolu dan kue segar Rasaki Anak Mama langsung dari HP.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/Rassaki-anak-mama/index.html",
+  "scope": "/Rassaki-anak-mama/index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f7f5",
