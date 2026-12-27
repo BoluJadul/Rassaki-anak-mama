@@ -251,6 +251,7 @@
       </select>
     </div>
     <div id="food-co-ws-info" style="display:none;margin:10px 0;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4"></div>
+    <div id="food-co-ship-promo" style="display:none;margin:8px 0;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4"></div>
     <div class="totals">
       <div class="totalrow"><span>Subtotal</span><b id="food-subtotal">Rp0</b></div>
       <div class="totalrow" id="food-co-ws-row" style="display:none;color:#16864a"><span>Hemat Grosir</span><b id="food-co-ws-save">-Rp0</b></div>
@@ -308,6 +309,10 @@ let CONFIG = {
   SHIPPING_ENABLED: true,
   SHIPPING_MODE: "zone",
   SHIPPING_ZONES: '[{"name": "Kurao Pagang", "fee": 5000}, {"name": "Dadok Tunggul Hitam", "fee": 6000}, {"name": "Air Pacah", "fee": 7000}, {"name": "Belimbing", "fee": 8000}, {"name": "Lubuk Buaya", "fee": 10000}]',
+  FREE_SHIPPING_ENABLED: false,
+  FREE_SHIPPING_MODE: "free",
+  FREE_SHIPPING_MIN_TOTAL: 100000,
+  FREE_SHIPPING_DISCOUNT: 5000,
   REQUIRE_GPS_WHEN_SHIPPING: true,
   DELIVERY_BASE: 5000,
   DELIVERY_BASE_KM: 3,
@@ -482,6 +487,7 @@ window.foodRender = function(){
           <h4>${escapeHTML(m.name)}</h4>
           <div class="price">${hasPromo ? `<span class="old-price">${rupiah(m.price)}</span>` : ""}${rupiah(eff)}</div>
           <div class="stock ${m.stock?'':'out'}">${m.stock ? '● Tersedia' + qtyInfo : '● Habis'}</div>
+          ${(m.shipPromo && m.shipPromo.type === "free") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700">🚚 FREE ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : ((m.shipPromo && m.shipPromo.type === "discount") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700">💸 DISKON ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : '')}
           <button class="add" ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${m.stock ? '+ Booking' : 'Stok Habis'}</button>
           <div class="sub2">${escapeHTML(CONFIG.DELIVERY_TEXT || "")}</div>
         </div>
@@ -549,6 +555,7 @@ window.foodConfirmProduct = function(){
     cart[key] = {
       id: selectedProduct.id, name: selectedProduct.name, price: effectivePrice(selectedProduct),
       wholesale: Array.isArray(selectedProduct.wholesale) ? selectedProduct.wholesale : [],
+      shipPromo: (selectedProduct.shipPromo && typeof selectedProduct.shipPromo === "object") ? selectedProduct.shipPromo : { type: "", minQty: 1, discount: 0 },
       image: selectedProduct.image,
       toppings: toppingIds.map(id => (selectedProduct.toppings || []).find(t => t.id === id)).filter(Boolean),
       qty: 1, key
@@ -623,16 +630,122 @@ const foodSavings = () => {
 };
 window.foodQty = (key, delta) => { if(!cart[key]) return; cart[key].qty += delta; if(cart[key].qty <= 0) delete cart[key]; foodUpdateCart(); };
 
+function getFreeShipPromo(subtotal, rawFee){
+  if(!CONFIG.SHIPPING_ENABLED){
+    return { enabled: false, active: false, needMore: 0, discount: 0, finalFee: 0, mode: "", minTotal: 0, discCfg: 0, lines: [] };
+  }
+  const items = Object.values(cart);
+  let freeQty = 0, freeMin = Infinity;
+  let discQty = 0, discMin = Infinity, discMaxVal = 0;
+  let plainQty = 0;
+  items.forEach(it => {
+    const sp = (it.shipPromo && typeof it.shipPromo === "object") ? it.shipPromo : {};
+    const q = Number(it.qty || 0);
+    if(sp.type === "free"){
+      freeQty += q;
+      freeMin = Math.min(freeMin, Math.max(1, Number(sp.minQty || 1)));
+    } else if(sp.type === "discount"){
+      discQty += q;
+      discMin = Math.min(discMin, Math.max(1, Number(sp.minQty || 1)));
+      discMaxVal = Math.max(discMaxVal, Math.max(0, Number(sp.discount || 0)));
+    } else {
+      plainQty += q;
+    }
+  });
+
+  const hasLabeled = freeQty > 0 || discQty > 0;
+  if(hasLabeled){
+    const freeOk = freeQty > 0 && freeQty >= freeMin;
+    const discOk = discQty > 0 && discQty >= discMin && discMaxVal > 0;
+    const lines = [];
+    if(freeQty > 0){
+      if(freeOk) lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`🚚 Free Ongkir aktif (${freeQty} pcs berlabel Free Ongkir) — Ongkir Rp0!` });
+      else lines.push({ bg:"#eff6ff", bd:"#bfdbfe", cl:"#1e40af", txt:`🚚 Free Ongkir: ${freeQty}/${freeMin} pcs (tambah ${freeMin - freeQty} pcs berlabel Free Ongkir lagi)` });
+    }
+    if(discQty > 0){
+      if(discOk) lines.push({ bg:"#fef9c3", bd:"#fde047", cl:"#854d0e", txt: freeOk ? `💸 Diskon Ongkir ${rupiah(discMaxVal)} juga terpenuhi (${discQty} pcs), otomatis dipakai Free Ongkir Rp0.` : `💸 Diskon Ongkir aktif (${discQty} pcs berlabel sama) — Hemat ${rupiah(Math.min(rawFee, discMaxVal))}` });
+      else lines.push({ bg:"#fff7ed", bd:"#fed7aa", cl:"#9a3412", txt:`💸 Diskon Ongkir: ${discQty}/${discMin} pcs (tambah ${discMin - discQty} pcs berlabel Diskon Ongkir lagi)` });
+    }
+    if(plainQty > 0){
+      lines.push({ bg:"#f3f4f6", bd:"#e5e7eb", cl:"#4b5563", txt:`📦 ${plainQty} pcs tanpa promo ongkir (tidak dihitung ke syarat promo)` });
+    }
+    const discount = freeOk ? rawFee : (discOk ? Math.min(rawFee, discMaxVal) : 0);
+    return {
+      enabled: true,
+      active: freeOk || discOk,
+      needMore: 0,
+      discount: discount,
+      finalFee: Math.max(0, rawFee - discount),
+      mode: freeOk ? "free" : (discOk ? "discount" : ""),
+      minTotal: 0,
+      discCfg: discMaxVal,
+      lines: lines
+    };
+  }
+
+  // Fallback: aturan global tab Toko (hanya berlaku jika tidak ada produk berlabel khusus di keranjang)
+  const enabled = !!CONFIG.FREE_SHIPPING_ENABLED;
+  const minTotal = Number(CONFIG.FREE_SHIPPING_MIN_TOTAL || 0);
+  const mode = String(CONFIG.FREE_SHIPPING_MODE || "free");
+  const discCfg = Number(CONFIG.FREE_SHIPPING_DISCOUNT || 0);
+  if(!enabled || minTotal <= 0) return { enabled: false, active: false, needMore: 0, discount: 0, finalFee: rawFee, mode: mode, minTotal: minTotal, discCfg: discCfg, lines: [] };
+  if(subtotal >= minTotal){
+    const discount = mode === "free" ? rawFee : Math.min(rawFee, Math.max(0, discCfg));
+    return { enabled: true, active: true, needMore: 0, discount: discount, finalFee: Math.max(0, rawFee - discount), mode: mode, minTotal: minTotal, discCfg: discCfg, lines: [] };
+  }
+  return { enabled: true, active: false, needMore: minTotal - subtotal, discount: 0, finalFee: rawFee, mode: mode, minTotal: minTotal, discCfg: discCfg, lines: [] };
+}
+
 function foodUpdateCart(){
   const count = foodCount(), subtotal = foodSubtotal();
-  const shipAmt = CONFIG.SHIPPING_ENABLED ? shipping : 0;
+  const rawShipAmt = CONFIG.SHIPPING_ENABLED ? shipping : 0;
+  const fs = getFreeShipPromo(subtotal, rawShipAmt);
+  const shipAmt = CONFIG.SHIPPING_ENABLED ? fs.finalFee : 0;
   el("food-count").textContent = count; el("food-bar-count").textContent = count;
   el("food-bar-total").textContent = rupiah(subtotal) + " " + String.fromCharCode(8594);
   el("food-cartbar").style.display = count ? "block" : "none";
   el("food-subtotal").textContent = rupiah(subtotal);
   el("food-total").textContent = rupiah(subtotal + shipAmt);
   const isZoneShip = CONFIG.SHIPPING_ENABLED && (CONFIG.SHIPPING_MODE || "zone") === "zone";
-  el("food-shipping").textContent = isZoneShip ? (selectedZone ? rupiah(shipAmt) : "Pilih wilayah") : (distanceKm === null ? "Belum dihitung" : rupiah(shipAmt));
+  const hasFeeReady = isZoneShip ? !!selectedZone : (distanceKm !== null);
+  if(!hasFeeReady){
+    el("food-shipping").textContent = isZoneShip ? "Pilih wilayah" : "Belum dihitung";
+  } else if(fs.active && fs.discount > 0){
+    const finalTxt = shipAmt === 0 ? "GRATIS" : rupiah(shipAmt);
+    el("food-shipping").innerHTML = `<span style="text-decoration:line-through;color:#999;font-weight:400;margin-right:4px">${rupiah(rawShipAmt)}</span><span style="color:#0f6e4f">${finalTxt}</span>`;
+  } else {
+    el("food-shipping").textContent = rupiah(shipAmt);
+  }
+  const spEl = el("food-co-ship-promo");
+  if(spEl){
+    if(fs.enabled && count > 0){
+      spEl.style.display = "block";
+      if(fs.lines && fs.lines.length){
+        spEl.style.background = "transparent";
+        spEl.style.border = "0";
+        spEl.style.padding = "0";
+        spEl.innerHTML = fs.lines.map(l => `<div style="background:${l.bg};border:1px solid ${l.bd};color:${l.cl};padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:6px;line-height:1.4">${l.txt}</div>`).join("");
+      } else {
+        const rewardTxt = fs.mode === "free" ? "Gratis Ongkir" : `Diskon Ongkir ${rupiah(fs.discCfg)}`;
+        spEl.style.padding = "9px 11px";
+        if(fs.active){
+          spEl.style.background = "#dcfce7";
+          spEl.style.border = "1px solid #86efac";
+          spEl.style.color = "#166534";
+          spEl.innerHTML = fs.mode === "free"
+            ? "🎉 Gratis Ongkir Aktif! Ongkir kamu Rp0."
+            : `🎉 ${rewardTxt} Aktif!` + (hasFeeReady && fs.discount > 0 ? ` (Hemat ${rupiah(fs.discount)})` : "");
+        } else {
+          spEl.style.background = "#eff6ff";
+          spEl.style.border = "1px solid #bfdbfe";
+          spEl.style.color = "#1e40af";
+          spEl.innerHTML = `🚚 Tambah belanja ${rupiah(fs.needMore)} lagi untuk ${rewardTxt}!`;
+        }
+      }
+    } else {
+      spEl.style.display = "none";
+    }
+  }
   el("food-distance").textContent = distanceKm === null ? "Belum dihitung" : distanceKm.toFixed(2) + " km";
   const activeTier = getActiveWholesaleTier(count);
   const nextTier = getNextWholesaleTier(count);
@@ -798,7 +911,9 @@ function foodBuildReceipt(){
   const subtotal = foodSubtotal();
   const shipOn = !!CONFIG.SHIPPING_ENABLED;
   const isZoneRec = shipOn && (CONFIG.SHIPPING_MODE || "zone") === "zone";
-  const shipAmt = isZoneRec ? (selectedZone ? selectedZone.fee : 0) : ((shipOn && distanceKm !== null) ? shipping : 0);
+  const rawShipRec = isZoneRec ? (selectedZone ? selectedZone.fee : 0) : ((shipOn && distanceKm !== null) ? shipping : 0);
+  const fsRec = getFreeShipPromo(subtotal, rawShipRec);
+  const shipAmt = shipOn ? fsRec.finalFee : 0;
   const total = subtotal + shipAmt;
   const gpsLink = (customerLat !== null && customerLng !== null) ? `https://maps.google.com/?q=${customerLat},${customerLng}` : "";
 
@@ -856,9 +971,9 @@ function foodBuildReceipt(){
     "Subtotal   : " + rupiah(subtotal)
   ];
   if(isZoneRec && selectedZone){
-    lines.push("Wilayah    : " + selectedZone.name, "Pengiriman : KURIR TOKO", "Ongkir     : " + rupiah(shipAmt));
+    lines.push("Wilayah    : " + selectedZone.name, "Pengiriman : KURIR TOKO", "Ongkir     : " + (shipAmt === 0 && fsRec.discount > 0 ? "GRATIS (potongan " + rupiah(fsRec.discount) + ")" : rupiah(shipAmt) + (fsRec.discount > 0 ? " (diskon " + rupiah(fsRec.discount) + ")" : "")));
   } else if(shipOn && distanceKm !== null){
-    lines.push("Jarak Jalan: " + distanceKm.toFixed(2) + " km", "Pengiriman : KURIR TOKO", "Ongkir     : " + rupiah(shipAmt));
+    lines.push("Jarak Jalan: " + distanceKm.toFixed(2) + " km", "Pengiriman : KURIR TOKO", "Ongkir     : " + (shipAmt === 0 && fsRec.discount > 0 ? "GRATIS (potongan " + rupiah(fsRec.discount) + ")" : rupiah(shipAmt) + (fsRec.discount > 0 ? " (diskon " + rupiah(fsRec.discount) + ")" : "")));
   } else if(!shipOn){
     lines.push("Ongkir     : Tidak aktif (konfirmasi admin)");
   }
@@ -882,11 +997,11 @@ function foodBuildReceipt(){
     ${isZoneRec && selectedZone ? `
       <div class="receipt-row"><span>Wilayah</span><b>${escapeHTML(selectedZone.name)}</b></div>
       <div class="receipt-row"><span>Pengiriman</span><b>Kurir toko</b></div>
-      <div class="receipt-row"><span>Ongkir</span><b>${rupiah(shipAmt)}</b></div>
+      <div class="receipt-row"><span>Ongkir</span><b>${(shipAmt === 0 && fsRec.discount > 0) ? `<span style="color:#0f6e4f">GRATIS</span>` : (fsRec.discount > 0 ? `<span style="text-decoration:line-through;color:#999;font-weight:400;margin-right:4px">${rupiah(rawShipRec)}</span>${rupiah(shipAmt)}` : rupiah(shipAmt))}</b></div>
     ` : (shipOn && distanceKm !== null ? `
       <div class="receipt-row"><span>Jarak Jalan</span><b>${distanceKm.toFixed(2)} km</b></div>
       <div class="receipt-row"><span>Pengiriman</span><b>Kurir toko</b></div>
-      <div class="receipt-row"><span>Ongkir</span><b>${rupiah(shipAmt)}</b></div>
+      <div class="receipt-row"><span>Ongkir</span><b>${(shipAmt === 0 && fsRec.discount > 0) ? `<span style="color:#0f6e4f">GRATIS</span>` : (fsRec.discount > 0 ? `<span style="text-decoration:line-through;color:#999;font-weight:400;margin-right:4px">${rupiah(rawShipRec)}</span>${rupiah(shipAmt)}` : rupiah(shipAmt))}</b></div>
     ` : "")}
     <div class="receipt-row receipt-total"><span>TOTAL</span><span>${rupiah(total)}</span></div>
     <div class="receipt-line"></div>
