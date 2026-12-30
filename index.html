@@ -44,10 +44,10 @@
 #food-app .hero h2{font-size:25px;margin:0 0 8px;}
 #food-app .hero p{font-size:14px;line-height:1.5;margin:0 0 15px;}
 
-#food-app .promo-wrap{padding:0 14px 4px;display:flex;flex-direction:row;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#food-app .promo-wrap{padding:12px 14px 4px;box-sizing:border-box;width:100%;max-width:100%;display:flex;flex-direction:row;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
 #food-app .promo-wrap::-webkit-scrollbar{display:none;}
-#food-app .promo-slide-img{min-width:100%;scroll-snap-align:center;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#eaf4ef;box-shadow:0 3px 10px rgba(0,0,0,.08);flex-shrink:0;}
-#food-app .promo-slide-img img{width:100%;height:100%;object-fit:cover;display:block;}
+#food-app .promo-slide-img{box-sizing:border-box;flex:0 0 100%;width:100%;max-width:100%;min-width:0;scroll-snap-align:center;border-radius:14px;overflow:hidden;aspect-ratio:16/9;max-height:220px;background:#eaf4ef;box-shadow:0 3px 10px rgba(0,0,0,.08);}
+#food-app .promo-slide-img img{width:100% !important;max-width:100% !important;height:100% !important;object-fit:cover;display:block;}
 #food-app .promo-dots{display:flex;justify-content:center;gap:6px;padding:6px 0 8px;}
 #food-app .promo-dots span{width:6px;height:6px;border-radius:99px;background:#cbd5e1;transition:.2s;}
 #food-app .promo-dots span.active{width:16px;background:#0f6e4f;}
@@ -64,7 +64,7 @@
 #food-app .partner-row{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}
 #food-app .partner-row::-webkit-scrollbar{display:none;}
 #food-app .partner-card{width:118px;flex-shrink:0;scroll-snap-align:start;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04);cursor:pointer;text-align:left;padding:0;font-family:inherit;}
-#food-app .partner-card .pt-thumb{width:100%;height:76px;object-fit:cover;display:block;background:#ecfdf5;}
+#food-app .partner-card .pt-thumb{width:100%;height:76px;object-fit:cover;display:block;background:#ecfdf5;max-width:100%;}
 #food-app .partner-card .pt-emoji{width:100%;height:76px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:28px;}
 #food-app .partner-card .pt-body{padding:6px 7px 7px;}
 #food-app .partner-card .pt-tag{display:inline-block;font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;margin-bottom:3px;}
@@ -187,26 +187,11 @@
     <div class="brand" id="food-brand">🍩 Rasaki Anak Mama</div>
     <div class="sub" id="food-subtitle">Pesan bolu favoritmu</div>
   </div>
-  <div style="display:flex;gap:8px;align-items:center">
+  <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+    <a id="food-hero-link" class="topcart" href="https://kababaik.blogspot.com/search/label/Kuliner?max-results=20" title="Headline Kami" aria-label="Headline Kami" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">📰</a>
     <button class="topcart" onclick="foodSharePromo()" title="Bagikan Promo" aria-label="Bagikan Promo">📤</button>
     <button class="topcart" onclick="foodOpenCart()">🛒 <span id="food-count">0</span></button>
   </div>
-</div>
-
-<div class="hero">
-  <h2 id="food-hero-title">Lapar? Kami antar! 🍟</h2>
-  <p id="food-hero-desc">Bolu lembut, fresh dari oven, langsung diantar ke rumah.</p>
-  <a id="food-hero-link" href="https://kababaik.blogspot.com/search/label/Kuliner?max-results=20"
-     style="display:inline-block;padding:9px 25px;background:#e6f4ee;color:#ff5722;text-decoration:none;border-radius:30px;font-weight:bold;">
-    📰 Headline Kami
-  </a>
-  <button type="button" onclick="foodSharePromo()"
-     style="display:inline-block;margin-left:6px;padding:9px 18px;background:#ffffff;color:#0f6e4f;border:0;border-radius:30px;font-weight:bold;cursor:pointer;font-size:14px;">
-    📤 Bagikan Promo
-  </button>
-  <p id="food-hero-link-note" style="margin-top:12px;margin-bottom:0">
-    Klik headline untuk melihat berita dan informasi terkini.
-  </p>
 </div>
 
 <div class="promo-wrap" id="food-promos"></div>
@@ -451,19 +436,21 @@ function effectivePrice(m){
 function applyStoreConfig(){
   el("food-brand").textContent = (CONFIG.BRAND_ICON || "🍩") + " " + CONFIG.STORE_NAME;
   el("food-subtitle").textContent = CONFIG.STORE_SUBTITLE || "";
-  el("food-hero-title").textContent = CONFIG.HERO_TITLE || "";
-  el("food-hero-desc").textContent = CONFIG.HERO_DESC || "";
-
+  if(el("food-hero-title")) el("food-hero-title").textContent = CONFIG.HERO_TITLE || "";
+  if(el("food-hero-desc")) el("food-hero-desc").textContent = CONFIG.HERO_DESC || "";
   const heroLink = el("food-hero-link");
-  if(CONFIG.HERO_LINK_TEXT && CONFIG.HERO_LINK_URL){
-    heroLink.textContent = CONFIG.HERO_LINK_TEXT;
-    heroLink.href = CONFIG.HERO_LINK_URL;
-    heroLink.style.display = "inline-block";
+  if(heroLink){
+    if(CONFIG.HERO_LINK_URL){
+      heroLink.href = CONFIG.HERO_LINK_URL;
+      if(CONFIG.HERO_LINK_TEXT) heroLink.title = CONFIG.HERO_LINK_TEXT;
+      heroLink.style.display = "inline-flex";
+    } else {
+      heroLink.style.display = "none";
+    }
+  }
+  if(el("food-hero-link-note")){
     el("food-hero-link-note").textContent = CONFIG.HERO_LINK_NOTE || "";
-    el("food-hero-link-note").style.display = CONFIG.HERO_LINK_NOTE ? "block" : "none";
-  } else {
-    heroLink.style.display = "none";
-    el("food-hero-link-note").style.display = "none";
+    el("food-hero-link-note").style.display = (CONFIG.HERO_LINK_NOTE && CONFIG.HERO_LINK_URL) ? "block" : "none";
   }
 
   const methods = String(CONFIG.PAYMENT_METHODS || "COD / Bayar Tunai, Transfer Bank, QRIS")
@@ -527,7 +514,7 @@ function applyStoreConfig(){
   const pDots = el("food-promos-dots");
   pWrap.innerHTML = promoList.map(pr => {
     if (pr.image) {
-      return `<div class="promo-slide-img"><img src="${escapeHTML(pr.image)}" alt="${escapeHTML(pr.title || "Promo")}" loading="lazy"></div>`;
+      return `<div class="promo-slide-img" style="flex:0 0 100%;width:100%;max-width:100%;aspect-ratio:16/9;max-height:220px;overflow:hidden;border-radius:14px"><img src="${escapeHTML(pr.image)}" alt="${escapeHTML(pr.title || "Promo")}" loading="lazy" style="width:100%;height:100%;max-width:100%;object-fit:cover;display:block"></div>`;
     }
     return `
       <div class="promo-card">
