@@ -681,16 +681,44 @@ window.renderPartnersDirectory = function(){
             ${pt.address ? `<div style="font-size:12px;color:#4b5563;margin-top:2px">📍 ${escapeHTML(pt.address)}</div>` : ''}
           </div>
         </div>
-        ${(waNum || mapsUrl) ? `
-          <div style="display:flex;gap:8px;margin-top:10px">
-            ${waNum ? `<a href="https://wa.me/${waNum}?text=${encodeURIComponent('Halo ' + (pt.name || '') + ', saya lihat lokasi toko di aplikasi Rasaki Anak Mama.')}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:800;font-size:12.5px;padding:9px;border-radius:10px">💬 Hubungi WA</a>` : ''}
-            ${mapsUrl ? `<a href="${escapeHTML(mapsUrl)}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:#0f6e4f;color:#fff;font-weight:800;font-size:12.5px;padding:9px;border-radius:10px">🗺️ Rute Maps</a>` : ''}
-          </div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+          ${waNum ? `<a href="https://wa.me/${waNum}?text=${encodeURIComponent('Halo ' + (pt.name || '') + ', saya lihat lokasi toko di aplikasi Rasaki Anak Mama.')}" target="_blank" style="flex:1;min-width:95px;text-align:center;text-decoration:none;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:800;font-size:12px;padding:9px 8px;border-radius:10px">💬 WA</a>` : ''}
+          ${mapsUrl ? `<a href="${escapeHTML(mapsUrl)}" target="_blank" style="flex:1;min-width:95px;text-align:center;text-decoration:none;background:#0f6e4f;color:#fff;font-weight:800;font-size:12px;padding:9px 8px;border-radius:10px">🗺️ Rute</a>` : ''}
+          <button type="button" onclick="shareFoodPartner(${pt._origIdx})" style="flex:1;min-width:95px;border:1px solid #d1d5db;background:#fff;color:#111827;font-weight:800;font-size:12px;padding:9px 8px;border-radius:10px;cursor:pointer">📤 Bagikan</button>
+        </div>
       </div>`;
   }).join("");
 };
 
+window._activePartnerIdx = -1;
+window.shareFoodPartner = async function(idxPt){
+  const pt = (partners || [])[idxPt];
+  if(!pt) return;
+  const isLapak = pt.type === "lapak";
+  const mapsUrl = (pt.lat && pt.lng)
+    ? ("https://www.google.com/maps?q=" + encodeURIComponent(pt.lat + "," + pt.lng))
+    : (pt.address ? ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pt.address)) : "");
+  const lines = [
+    (isLapak ? "🥐 " : "🏪 ") + (pt.name || "Toko Mitra") + " (" + (isLapak ? "Lapak Jajanan Pagi" : "Toko Mitra") + " - Rasaki Anak Mama)"
+  ];
+  if(pt.hours) lines.push("🕒 Jam Buka: " + pt.hours);
+  if(pt.address) lines.push("📍 Alamat: " + pt.address);
+  if(mapsUrl) lines.push("🗺️ Lokasi Maps: " + mapsUrl);
+  lines.push("🛒 Pesan Online: https://bolujadul.github.io/Rassaki-anak-mama/");
+  const text = lines.join("\n");
+  try {
+    if(navigator.share){
+      await navigator.share({ title: pt.name || "Toko Mitra Rasaki Anak Mama", text });
+      return;
+    }
+  } catch (e) {
+    if(e && e.name === "AbortError") return;
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+};
+
 window.openFoodPartnerModal = function(idxPt){
+  window._activePartnerIdx = idxPt;
   const pt = (partners || [])[idxPt];
   if(!pt) return;
   const isLapak = pt.type === "lapak";
@@ -1427,6 +1455,7 @@ window.foodSharePromo = async function() {
       <button type="button" class="pdir-chip" id="pdir-chip-lapak" onclick="setPartnerDirFilter('lapak')">🥐 Lapak Pagi</button>
     </div>
   </div>
+<div style="margin:0 14px 4px;padding:8px 10px;border-radius:10px;background:#fff8eb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.4">ℹ️ Harga &amp; stok di toko mitra/lapak ditentukan masing-masing penjual dan dapat berbeda dari harga online di web. Promo &amp; diskon web hanya berlaku untuk pemesanan langsung di sini.</div>
   <div class="pdir-body" id="pdir-list"></div>
 </div>
 <div id="food-partner-modal" onclick="if(event.target===this) closeFoodPartnerModal()">
@@ -1439,9 +1468,11 @@ window.foodSharePromo = async function() {
     <div id="fpm-name" style="font-size:17px;font-weight:900;color:#111827"></div>
     <div id="fpm-hours" style="font-size:13px;color:#374151;margin-top:5px"></div>
     <div id="fpm-addr" style="font-size:12.5px;color:#4b5563;margin-top:4px"></div>
+    <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#fff8eb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.4">ℹ️ Harga &amp; stok di toko mitra/lapak dapat berbeda dari harga online di web. Promo web hanya berlaku untuk pemesanan langsung di sini.</div>
     <div style="display:flex;gap:8px;margin-top:14px">
       <a id="fpm-wa" href="#" target="_blank" style="display:none;flex:1;text-align:center;text-decoration:none;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:800;font-size:13px;padding:11px;border-radius:12px">💬 Hubungi WA</a>
       <a id="fpm-maps" href="#" target="_blank" style="display:none;flex:1;text-align:center;text-decoration:none;background:#0f6e4f;color:#fff;font-weight:800;font-size:13px;padding:11px;border-radius:12px">📍 Buka Maps</a>
+      <button type="button" id="fpm-share" onclick="shareFoodPartner(window._activePartnerIdx)" style="border:1px solid #d1d5db;background:#fff;color:#111827;font-weight:800;font-size:13px;padding:11px 13px;border-radius:12px;cursor:pointer;white-space:nowrap">📤 Bagikan</button>
     </div>
   </div>
 </div>
