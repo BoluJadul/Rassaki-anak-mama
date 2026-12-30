@@ -44,11 +44,52 @@
 #food-app .hero h2{font-size:25px;margin:0 0 8px;}
 #food-app .hero p{font-size:14px;line-height:1.5;margin:0 0 15px;}
 
-#food-app .promo-wrap{padding:0 14px 10px;display:flex;flex-direction:column;gap:8px;}
-#food-app .promo-card{background:#fff8eb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;}
+#food-app .promo-wrap{padding:0 14px 4px;display:flex;flex-direction:row;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#food-app .promo-wrap::-webkit-scrollbar{display:none;}
+#food-app .promo-slide-img{min-width:100%;scroll-snap-align:center;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#eaf4ef;box-shadow:0 3px 10px rgba(0,0,0,.08);flex-shrink:0;}
+#food-app .promo-slide-img img{width:100%;height:100%;object-fit:cover;display:block;}
+#food-app .promo-dots{display:flex;justify-content:center;gap:6px;padding:6px 0 8px;}
+#food-app .promo-dots span{width:6px;height:6px;border-radius:99px;background:#cbd5e1;transition:.2s;}
+#food-app .promo-dots span.active{width:16px;background:#0f6e4f;}
+#food-app .promo-card{min-width:100%;scroll-snap-align:center;flex-shrink:0;background:#fff8eb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-sizing:border-box;}
 #food-app .promo-badge{background:#f59e0b;color:#fff;font-size:10px;font-weight:800;padding:4px 7px;border-radius:6px;white-space:nowrap;}
 #food-app .promo-title{font-size:13px;font-weight:800;color:#92400e;}
 #food-app .promo-sub{font-size:11px;color:#a16207;margin-top:2px;}
+
+
+#food-app .partner-section{padding:6px 14px 10px;}
+#food-app .partner-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+#food-app .partner-head h3{font-size:13px;font-weight:800;color:#0f6e4f;margin:0;}
+#food-app .partner-head span{font-size:11px;color:#6b7280;font-weight:600;}
+#food-app .partner-row{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}
+#food-app .partner-row::-webkit-scrollbar{display:none;}
+#food-app .partner-card{width:118px;flex-shrink:0;scroll-snap-align:start;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04);cursor:pointer;text-align:left;padding:0;font-family:inherit;}
+#food-app .partner-card .pt-thumb{width:100%;height:76px;object-fit:cover;display:block;background:#ecfdf5;}
+#food-app .partner-card .pt-emoji{width:100%;height:76px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:28px;}
+#food-app .partner-card .pt-body{padding:6px 7px 7px;}
+#food-app .partner-card .pt-tag{display:inline-block;font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;margin-bottom:3px;}
+#food-app .partner-card .pt-tag.toko{background:#dcfce7;color:#166534;}
+#food-app .partner-card .pt-tag.lapak{background:#fef3c7;color:#92400e;}
+#food-app .partner-card .pt-name{font-size:11px;font-weight:800;color:#111827;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#food-app .partner-card .pt-hours{font-size:9.5px;color:#6b7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+#food-app .partner-nearest-btn{border:1px solid #0f6e4f;background:#ecfdf5;color:#0f6e4f;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;cursor:pointer;white-space:nowrap;}
+#food-app .partner-card .pt-dist{font-size:9.5px;font-weight:800;color:#0f6e4f;margin-top:2px;}
+#food-partners-dir-modal{position:fixed;inset:0;background:#f8fafc;z-index:10001;display:none;flex-direction:column;}
+#food-partners-dir-modal.show{display:flex;}
+#food-partners-dir-modal .pdir-head{background:linear-gradient(135deg,#13805c,#0a4f38);color:#fff;padding:14px 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+#food-partners-dir-modal .pdir-head h3{margin:0;font-size:16px;font-weight:800;}
+#food-partners-dir-modal .pdir-close{border:none;background:rgba(255,255,255,.2);color:#fff;width:32px;height:32px;border-radius:99px;font-size:20px;cursor:pointer;line-height:1;}
+#food-partners-dir-modal .pdir-controls{background:#fff;padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;flex-direction:column;gap:8px;}
+#food-partners-dir-modal .pdir-chips{display:flex;gap:6px;overflow-x:auto;}
+#food-partners-dir-modal .pdir-chip{border:1px solid #d1d5db;background:#fff;color:#374151;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;cursor:pointer;white-space:nowrap;}
+#food-partners-dir-modal .pdir-chip.active{background:#0f6e4f;color:#fff;border-color:#0f6e4f;}
+#food-partners-dir-modal .pdir-body{flex:1;overflow-y:auto;padding:12px 14px 28px;display:flex;flex-direction:column;gap:10px;}
+#food-partners-dir-modal .pdir-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:11px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+
+#food-partner-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10002;}
+#food-partner-modal.show{display:flex;}
+#food-partner-modal .pt-sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 16px 22px;box-sizing:border-box;max-height:85vh;overflow-y:auto;}
 
 #food-app .search{padding:0 14px}
 #food-app .search input{width:100%;padding:13px;border:1px solid #eee;border-radius:12px;background:white;color:#222;font-size:16px;}
@@ -169,6 +210,15 @@
 </div>
 
 <div class="promo-wrap" id="food-promos"></div>
+<div class="promo-dots" id="food-promos-dots" style="display:none"></div>
+<div class="partner-section" id="food-partners-wrap" style="display:none">
+  <div class="partner-head">
+    <h3>🏪 Toko & Lapak Jajanan Pagi</h3>
+    <button type="button" class="partner-nearest-btn" onclick="openPartnersDirectory(true)">📍 Terdekat</button>
+  </div>
+  <div class="partner-row" id="food-partners-list"></div>
+</div>
+
 
 <div id="food-closed-banner" style="display:none;margin:0 14px 12px;padding:11px 13px;border-radius:12px;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;font-size:13px;font-weight:700;line-height:1.4"></div>
 <div class="search">
@@ -332,6 +382,7 @@ let menus = [
   {id:8,name:"Bolu Karamel Sarang Semut Oven",price:12000,promoPrice:0,category:"Bolu Oven",stock:true,image:"https://i.ibb.co.com/t6Tjg5j/IMG-20261213-105937.jpg",toppings:[]}
 ];
 let promos = [];
+let partners = [];
 
 let cart = {};
 let category = "Semua";
@@ -359,9 +410,41 @@ function genOrderCode(){
   return "RAM-" + ymd + "-" + rand;
 }
 
+function getEventDiscountForProduct(m, qty){
+  const q = qty !== undefined ? Number(qty) : 1;
+  const p = Number(m.price || 0);
+  if(!Array.isArray(discounts) || !discounts.length || p <= 0) return null;
+  const now = Date.now();
+  let best = null;
+  discounts.forEach(d => {
+    if(!d || d.active === false) return;
+    if(d.startAt){
+      const s = new Date(d.startAt).getTime();
+      if(!isNaN(s) && now < s) return;
+    }
+    if(d.endAt){
+      const e = new Date(d.endAt).getTime();
+      if(!isNaN(e) && now > e) return;
+    }
+    const pIds = Array.isArray(d.productIds) ? d.productIds.map(Number) : [];
+    if(pIds.length && !pIds.includes(Number(m.id))) return;
+    const minQ = Math.max(1, Number(d.minQty || 1));
+    if(q < minQ) return;
+    const discAmt = (d.discType === "percent") ? Math.round(p * (Number(d.discValue || 0) / 100)) : Number(d.discValue || 0);
+    const finalP = Math.max(0, p - discAmt);
+    if(finalP < p && (!best || finalP < best.price)){
+      best = { price: finalP, name: d.name || "Promo Event", discType: d.discType, discValue: Number(d.discValue || 0), minQty: minQ, endAt: d.endAt || "" };
+    }
+  });
+  return best;
+}
+
 function effectivePrice(m){
   const p = Number(m.price || 0), pr = Number(m.promoPrice || 0);
-  return (pr > 0 && pr < p) ? pr : p;
+  let best = (pr > 0 && pr < p) ? pr : p;
+  const ev = getEventDiscountForProduct(m, 1);
+  if(ev && ev.price < best) best = ev.price;
+  return best;
 }
 
 function applyStoreConfig(){
@@ -438,16 +521,221 @@ function applyStoreConfig(){
     }
   }
 
-  el("food-promos").innerHTML = (promos || []).map(pr => `
-    <div class="promo-card">
-      <span class="promo-badge">${escapeHTML(pr.badge || "PROMO")}</span>
-      <div>
-        <div class="promo-title">${escapeHTML(pr.title)}</div>
-        ${pr.subtitle ? `<div class="promo-sub">${escapeHTML(pr.subtitle)}</div>` : ""}
-      </div>
-    </div>
-  `).join("");
+  const promoList = promos || [];
+  const pWrap = el("food-promos");
+  const pDots = el("food-promos-dots");
+  pWrap.innerHTML = promoList.map(pr => {
+    if (pr.image) {
+      return `<div class="promo-slide-img"><img src="${escapeHTML(pr.image)}" alt="${escapeHTML(pr.title || "Promo")}" loading="lazy"></div>`;
+    }
+    return `
+      <div class="promo-card">
+        <span class="promo-badge">${escapeHTML(pr.badge || "PROMO")}</span>
+        <div>
+          <div class="promo-title">${escapeHTML(pr.title)}</div>
+          ${pr.subtitle ? `<div class="promo-sub">${escapeHTML(pr.subtitle)}</div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+  if (pDots) {
+    if (promoList.length > 1) {
+      pDots.style.display = "flex";
+      pDots.innerHTML = promoList.map((_, i) => `<span class="${i === 0 ? 'active' : ''}"></span>`).join("");
+      pWrap.onscroll = () => {
+        const idxSlide = Math.round(pWrap.scrollLeft / Math.max(1, pWrap.clientWidth));
+        Array.from(pDots.children).forEach((d, i) => d.classList.toggle("active", i === idxSlide));
+      };
+    } else {
+      pDots.style.display = "none";
+      pDots.innerHTML = "";
+    }
+  }
 }
+
+
+let userPartnerPos = null;
+let partnerDirFilter = "all";
+
+function calcDistKm(lat1, lon1, lat2, lon2){
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function fmtDist(km){
+  if(km === null || km === undefined || isNaN(km)) return "";
+  if(km < 1) return Math.max(10, Math.round(km * 1000)) + " m";
+  return km.toFixed(1).replace(".", ",") + " km";
+}
+
+function getEnrichedSortedPartners(){
+  const arr = (partners || []).map((pt, origIdx) => {
+    let distKm = null;
+    const pLat = parseFloat(String(pt.lat || "").replace(",", "."));
+    const pLng = parseFloat(String(pt.lng || "").replace(",", "."));
+    if(userPartnerPos && !isNaN(pLat) && !isNaN(pLng)){
+      distKm = calcDistKm(userPartnerPos.lat, userPartnerPos.lng, pLat, pLng);
+    }
+    return { ...pt, _origIdx: origIdx, _distKm: distKm };
+  });
+  if(userPartnerPos){
+    arr.sort((a, b) => {
+      const da = a._distKm === null ? 999999 : a._distKm;
+      const db = b._distKm === null ? 999999 : b._distKm;
+      return da - db;
+    });
+  }
+  return arr;
+}
+
+function renderFoodPartners(){
+  const wrap = el("food-partners-wrap");
+  const row = el("food-partners-list");
+  if(!wrap || !row) return;
+  const list = getEnrichedSortedPartners();
+  if(!list.length){ wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  row.innerHTML = list.map(pt => {
+    const isLapak = pt.type === "lapak";
+    return `
+      <button type="button" class="partner-card" onclick="openFoodPartnerModal(${pt._origIdx})">
+        ${pt.image
+          ? `<img class="pt-thumb" src="${escapeHTML(pt.image)}" alt="${escapeHTML(pt.name)}" loading="lazy" onerror="this.style.display='none'">`
+          : `<div class="pt-emoji">${isLapak ? '🥐' : '🏪'}</div>`
+        }
+        <div class="pt-body">
+          <span class="pt-tag ${isLapak ? 'lapak' : 'toko'}">${isLapak ? 'Lapak Pagi' : 'Toko Mitra'}</span>
+          <div class="pt-name">${escapeHTML(pt.name)}</div>
+          ${pt._distKm !== null ? `<div class="pt-dist">📍 ${fmtDist(pt._distKm)}</div>` : (pt.hours ? `<div class="pt-hours">🕒 ${escapeHTML(pt.hours)}</div>` : '')}
+        </div>
+      </button>`;
+  }).join("");
+}
+
+window.openPartnersDirectory = function(autoLocate){
+  el("food-partners-dir-modal").classList.add("show");
+  renderPartnersDirectory();
+  if(autoLocate) detectUserLocationForPartners();
+};
+
+window.closePartnersDirectory = function(){
+  el("food-partners-dir-modal").classList.remove("show");
+};
+
+window.setPartnerDirFilter = function(f){
+  partnerDirFilter = f;
+  ["all","toko","lapak"].forEach(k => {
+    const c = el("pdir-chip-" + k);
+    if(c) c.classList.toggle("active", k === f);
+  });
+  renderPartnersDirectory();
+};
+
+window.detectUserLocationForPartners = function(){
+  const st = el("pdir-gps-status");
+  if(!navigator.geolocation){
+    if(st) st.textContent = "Browser tidak mendukung GPS · menampilkan semua toko";
+    return;
+  }
+  if(st) st.textContent = "⏳ Mencari lokasimu untuk mengurutkan yang terdekat...";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userPartnerPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if(st) st.textContent = "✓ Diurutkan dari lokasi terdekatmu";
+      renderFoodPartners();
+      renderPartnersDirectory();
+    },
+    () => {
+      if(st) st.textContent = "Izin lokasi belum aktif · menampilkan semua toko & lapak";
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+};
+
+window.renderPartnersDirectory = function(){
+  const box = el("pdir-list");
+  if(!box) return;
+  const q = (el("pdir-search") ? el("pdir-search").value : "").trim().toLowerCase();
+  const list = getEnrichedSortedPartners().filter(pt => {
+    const okType = partnerDirFilter === "all" || pt.type === partnerDirFilter;
+    const hay = ((pt.name || "") + " " + (pt.address || "")).toLowerCase();
+    return okType && (!q || hay.includes(q));
+  });
+  if(!list.length){
+    box.innerHTML = '<div style="text-align:center;color:#6b7280;padding:28px 12px;font-size:13px">Tidak ada toko mitra / lapak yang cocok.</div>';
+    return;
+  }
+  box.innerHTML = list.map(pt => {
+    const isLapak = pt.type === "lapak";
+    const pd = String(pt.phone || "").replace(/[^\d]/g, "");
+    const waNum = pd ? (pd.startsWith("0") ? "62" + pd.slice(1) : pd) : "";
+    const mapsUrl = (pt.lat && pt.lng)
+      ? ("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(pt.lat + "," + pt.lng))
+      : (pt.address ? ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pt.address)) : "");
+    return `
+      <div class="pdir-card">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          ${pt.image
+            ? `<img src="${escapeHTML(pt.image)}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;flex-shrink:0" alt="${escapeHTML(pt.name)}">`
+            : `<div style="width:70px;height:70px;border-radius:10px;background:#ecfdf5;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${isLapak ? '🥐' : '🏪'}</div>`
+          }
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:${isLapak ? '#fef3c7' : '#dcfce7'};color:${isLapak ? '#92400e' : '#166534'}">${isLapak ? '🥐 Lapak Pagi' : '🏪 Toko Mitra'}</span>
+              ${pt._distKm !== null ? `<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:#e0f2fe;color:#0369a1">📍 ${fmtDist(pt._distKm)}</span>` : ''}
+            </div>
+            <div style="font-size:15px;font-weight:800;color:#111827;margin-top:4px">${escapeHTML(pt.name)}</div>
+            ${pt.hours ? `<div style="font-size:12px;color:#374151;margin-top:2px">🕒 ${escapeHTML(pt.hours)}</div>` : ''}
+            ${pt.address ? `<div style="font-size:12px;color:#4b5563;margin-top:2px">📍 ${escapeHTML(pt.address)}</div>` : ''}
+          </div>
+        </div>
+        ${(waNum || mapsUrl) ? `
+          <div style="display:flex;gap:8px;margin-top:10px">
+            ${waNum ? `<a href="https://wa.me/${waNum}?text=${encodeURIComponent('Halo ' + (pt.name || '') + ', saya lihat lokasi toko di aplikasi Rasaki Anak Mama.')}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:800;font-size:12.5px;padding:9px;border-radius:10px">💬 Hubungi WA</a>` : ''}
+            ${mapsUrl ? `<a href="${escapeHTML(mapsUrl)}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:#0f6e4f;color:#fff;font-weight:800;font-size:12.5px;padding:9px;border-radius:10px">🗺️ Rute Maps</a>` : ''}
+          </div>` : ''}
+      </div>`;
+  }).join("");
+};
+
+window.openFoodPartnerModal = function(idxPt){
+  const pt = (partners || [])[idxPt];
+  if(!pt) return;
+  const isLapak = pt.type === "lapak";
+  const b = el("fpm-badge");
+  b.textContent = isLapak ? "🥐 Lapak Jajanan Pagi" : "🏪 Toko Mitra Terdekat";
+  b.style.background = isLapak ? "#fef3c7" : "#dcfce7";
+  b.style.color = isLapak ? "#92400e" : "#166534";
+  const im = el("fpm-img");
+  if(pt.image){ im.src = pt.image; im.style.display = "block"; } else { im.style.display = "none"; }
+  el("fpm-name").textContent = pt.name || "";
+  el("fpm-hours").textContent = pt.hours ? ("🕒 Jam Buka: " + pt.hours) : "";
+  el("fpm-addr").textContent = pt.address ? ("📍 " + pt.address) : "";
+  const waBtn = el("fpm-wa");
+  const pd = String(pt.phone || "").replace(/[^\d]/g, "");
+  if(pd){
+    const waNum = pd.startsWith("0") ? "62" + pd.slice(1) : pd;
+    waBtn.href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent("Halo " + (pt.name || "") + ", saya lihat lokasi toko di aplikasi Rasaki Anak Mama.");
+    waBtn.style.display = "block";
+  } else { waBtn.style.display = "none"; }
+  const mapsBtn = el("fpm-maps");
+  if(pt.lat && pt.lng){
+    mapsBtn.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(pt.lat + "," + pt.lng);
+    mapsBtn.style.display = "block";
+  } else if(pt.address){
+    mapsBtn.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pt.address);
+    mapsBtn.style.display = "block";
+  } else { mapsBtn.style.display = "none"; }
+  el("food-partner-modal").classList.add("show");
+};
+
+window.closeFoodPartnerModal = function(){
+  el("food-partner-modal").classList.remove("show");
+};
 
 function loadLiveStore(){
   if(!ADMIN_API_URL || ADMIN_API_URL.includes("TEMPEL_URL")) return;
@@ -458,7 +746,9 @@ function loadLiveStore(){
       if(data.config) CONFIG = { ...CONFIG, ...data.config };
       if(Array.isArray(data.products)) menus = data.products;
       if(Array.isArray(data.promos)) promos = data.promos;
-      applyStoreConfig(); foodCategories(); foodRender(); foodUpdateCart();
+      if(Array.isArray(data.discounts)) discounts = data.discounts;
+      if(Array.isArray(data.partners)) partners = data.partners;
+      applyStoreConfig(); renderFoodPartners(); foodCategories(); foodRender(); foodUpdateCart();
     })
     .catch(() => {});
 }
@@ -487,6 +777,24 @@ window.foodRender = function(){
           <h4>${escapeHTML(m.name)}</h4>
           <div class="price">${hasPromo ? `<span class="old-price">${rupiah(m.price)}</span>` : ""}${rupiah(eff)}</div>
           <div class="stock ${m.stock?'':'out'}">${m.stock ? '● Tersedia' + qtyInfo : '● Habis'}</div>
+          ${(() => {
+            const ev1 = getEventDiscountForProduct(m, 1);
+            if(ev1) return `<div style="display:inline-block;margin-top:4px;margin-right:3px;padding:2px 7px;border-radius:99px;background:#fef08a;color:#854d0e;font-size:10px;font-weight:700">⚡ ${escapeHTML(ev1.name)}</div>`;
+            const evAny = (Array.isArray(discounts) ? discounts : []).find(d => {
+              if(!d || d.active === false) return false;
+              const now = Date.now();
+              if(d.startAt && now < new Date(d.startAt).getTime()) return false;
+              if(d.endAt && now > new Date(d.endAt).getTime()) return false;
+              const pIds = Array.isArray(d.productIds) ? d.productIds.map(Number) : [];
+              if(pIds.length && !pIds.includes(Number(m.id))) return false;
+              return Number(d.minQty || 1) > 1;
+            });
+            if(evAny){
+              const lbl = evAny.discType === "percent" ? (evAny.discValue + "%") : rupiah(evAny.discValue);
+              return `<div style="display:inline-block;margin-top:4px;margin-right:3px;padding:2px 7px;border-radius:99px;background:#fef08a;color:#854d0e;font-size:10px;font-weight:700">⚡ -${lbl} (min ${Number(evAny.minQty)} pcs)</div>`;
+            }
+            return "";
+          })()}
           ${(m.shipPromo && m.shipPromo.type === "free") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700">🚚 FREE ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : ((m.shipPromo && m.shipPromo.type === "discount") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700">💸 DISKON ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : '')}
           <button class="add" ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${m.stock ? '+ Booking' : 'Stok Habis'}</button>
           <div class="sub2">${escapeHTML(CONFIG.DELIVERY_TEXT || "")}</div>
@@ -593,6 +901,12 @@ const foodItemPrice = (item, totalQtyOverride) => {
   const base = foodItemBasePrice(item);
   const totalQty = totalQtyOverride !== undefined ? totalQtyOverride : foodCount();
   const topAmt = item.toppings.reduce((s, t) => s + Number(t.price || 0), 0);
+  const prodObj = menus.find(m => Number(m.id) === Number(item.id));
+  let evPrice = null;
+  if(prodObj){
+    const ev = getEventDiscountForProduct(prodObj, item.qty || 1);
+    if(ev) evPrice = ev.price + topAmt;
+  }
 
   // Prioritas 1: harga grosir khusus produk ini (opsional di form Edit Produk)
   if(Array.isArray(item.wholesale) && item.wholesale.length){
@@ -1106,5 +1420,42 @@ window.foodSharePromo = async function() {
   window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank");
 };
 </script>
+<div id="food-partners-dir-modal">
+  <div class="pdir-head">
+    <div>
+      <h3>🏪 Semua Toko & Lapak Mitra</h3>
+      <div id="pdir-gps-status" style="font-size:11px;opacity:.92;margin-top:2px">Menampilkan semua toko & lapak aktif</div>
+    </div>
+    <button type="button" class="pdir-close" onclick="closePartnersDirectory()">×</button>
+  </div>
+  <div class="pdir-controls">
+    <div style="display:flex;gap:8px">
+      <input id="pdir-search" type="text" placeholder="🔍 Cari nama toko / alamat..." oninput="renderPartnersDirectory()" style="flex:1;padding:9px 11px;border:1px solid #d1d5db;border-radius:10px;font-size:13px">
+      <button type="button" onclick="detectUserLocationForPartners()" style="border:1px solid #0f6e4f;background:#ecfdf5;color:#0f6e4f;font-weight:800;font-size:12px;padding:0 11px;border-radius:10px;cursor:pointer;white-space:nowrap">📍 Urutkan</button>
+    </div>
+    <div class="pdir-chips">
+      <button type="button" class="pdir-chip active" id="pdir-chip-all" onclick="setPartnerDirFilter('all')">Semua</button>
+      <button type="button" class="pdir-chip" id="pdir-chip-toko" onclick="setPartnerDirFilter('toko')">🏪 Toko Mitra</button>
+      <button type="button" class="pdir-chip" id="pdir-chip-lapak" onclick="setPartnerDirFilter('lapak')">🥐 Lapak Pagi</button>
+    </div>
+  </div>
+  <div class="pdir-body" id="pdir-list"></div>
+</div>
+<div id="food-partner-modal" onclick="if(event.target===this) closeFoodPartnerModal()">
+  <div class="pt-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div id="fpm-badge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#dcfce7;color:#166534">Toko Mitra</div>
+      <button type="button" onclick="closeFoodPartnerModal()" style="border:none;background:#f3f4f6;width:30px;height:30px;border-radius:99px;font-size:18px;cursor:pointer">×</button>
+    </div>
+    <img id="fpm-img" style="display:none;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-bottom:10px" alt="">
+    <div id="fpm-name" style="font-size:17px;font-weight:900;color:#111827"></div>
+    <div id="fpm-hours" style="font-size:13px;color:#374151;margin-top:5px"></div>
+    <div id="fpm-addr" style="font-size:12.5px;color:#4b5563;margin-top:4px"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <a id="fpm-wa" href="#" target="_blank" style="display:none;flex:1;text-align:center;text-decoration:none;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:800;font-size:13px;padding:11px;border-radius:12px">💬 Hubungi WA</a>
+      <a id="fpm-maps" href="#" target="_blank" style="display:none;flex:1;text-align:center;text-decoration:none;background:#0f6e4f;color:#fff;font-weight:800;font-size:13px;padding:11px;border-radius:12px">📍 Buka Maps</a>
+    </div>
+  </div>
+</div>
 </body>
 </html>
