@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0f6e4f">
+<title>Invoice &amp; Status Pesanan - Rasaki Anak Mama</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;}
+  body{margin:0;background:#f4f7f6;color:#111827;padding:0 0 40px;}
+  .wrap{max-width:480px;margin:0 auto;padding:12px;}
+  .hdr{background:linear-gradient(135deg,#13805c,#0a4f38);color:#fff;padding:18px 16px;border-radius:18px;box-shadow:0 4px 14px rgba(15,110,79,.22);}
+  .hdr h1{margin:0;font-size:20px;font-weight:900;}
+  .hdr .sub{font-size:12px;opacity:.92;margin-top:4px;}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  .steps{display:flex;justify-content:space-between;position:relative;margin:10px 0 6px;}
+  .step{flex:1;text-align:center;font-size:10px;font-weight:700;color:#9ca3af;position:relative;z-index:1;}
+  .step .dot{width:24px;height:24px;border-radius:99px;background:#e5e7eb;color:#6b7280;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:12px;font-weight:900;}
+  .step.done{color:#0f6e4f;}
+  .step.done .dot{background:#0f6e4f;color:#fff;}
+  .step.active{color:#0f6e4f;}
+  .step.active .dot{background:#13805c;color:#fff;box-shadow:0 0 0 4px rgba(15,110,79,.18);}
+  .row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin:6px 0;}
+  .line{border-top:1px dashed #d1d5db;margin:10px 0;}
+  .btn{display:block;width:100%;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;}
+  .btn-main{background:#0f6e4f;color:#fff;}
+  .btn-soft{background:#ecfdf5;color:#0f6e4f;border:1px solid #86efac;}
+  .btn-out{background:#fff;color:#111827;border:1px solid #d1d5db;}
+  .badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:700;display:none;z-index:999;}
+  .toast.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1 id="hdr-brand">🍩 Rasaki Anak Mama</h1>
+    <div class="sub" id="hdr-sub">Invoice &amp; Lacak Status Pesanan</div>
+  </div>
+  <div id="app">
+    <div class="card" style="text-align:center;padding:28px 14px;color:#6b7280">⏳ Memuat invoice pesanan...</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_API_URL = "https://script.google.com/macros/s/AKfycbzPRpmMaAYArWi9yksSIaXWqpgu-h6YDjNFKQQ6kly4iEzBHyIUdqi1FrcH03ZnV9s/exec";
+const el = id => document.getElementById(id);
+const rp = n => "Rp" + Math.round(Number(n || 0)).toLocaleString("id-ID");
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){ const t=el("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._tm); toast._tm=setTimeout(()=>t.classList.remove("show"),2400); }
+function fmtDateOnly(d){ const s=String(d||"").trim(); const m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (m[3]+"/"+m[2]+"/"+m[1]) : s; }
+
+let CUR = null;
+const params = new URLSearchParams(location.search);
+let CODE = (params.get("code") || "").trim();
+let KEY = (params.get("k") || "").trim();
+
+function loadInvoice(){
+  if(!CODE){
+    el("app").innerHTML = `<div class="card" style="text-align:center;color:#6b7280">Nomor pesanan tidak ada di link.<br><a href="./index.html" class="btn btn-main" style="margin-top:12px">Kembali ke Toko</a></div>`;
+    return;
+  }
+  el("app").innerHTML = `<div class="card" style="text-align:center;padding:28px 14px;color:#6b7280">⏳ Memuat status terbaru...</div>`;
+  fetch(ADMIN_API_URL + "?action=getInvoice&code=" + encodeURIComponent(CODE) + "&k=" + encodeURIComponent(KEY) + "&t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.json())
+    .then(res => {
+      if(res && res.store){
+        el("hdr-brand").textContent = (res.store.icon || "🍩") + " " + (res.store.name || "Rasaki Anak Mama");
+      }
+      if(!res || !res.ok){
+        if(res && res.needVerify){
+          el("app").innerHTML = `
+            <div class="card">
+              <div style="font-weight:800;font-size:15px;margin-bottom:4px">🔒 Verifikasi Invoice #${esc(CODE)}</div>
+              <div style="font-size:12.5px;color:#4b5563;margin-bottom:10px">Masukkan <b>4 digit terakhir No. HP</b> pemesan untuk melindungi privasi pesanan.</div>
+              <input id="v-last4" type="tel" maxlength="4" placeholder="Contoh: 1234" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;text-align:center;letter-spacing:4px">
+              <button class="btn btn-main" style="margin-top:10px" onclick="KEY=el('v-last4').value.trim();loadInvoice()">Buka Invoice</button>
+            </div>`;
+          return;
+        }
+        el("app").innerHTML = `<div class="card" style="text-align:center;color:#b91c1c">${esc((res && res.error) || "Invoice tidak ditemukan.")}</div>`;
+        return;
+      }
+      CUR = res;
+      renderInvoice(res);
+    })
+    .catch(() => {
+      el("app").innerHTML = `<div class="card" style="text-align:center;color:#b91c1c">Gagal terhubung ke server.<br><button class="btn btn-out" style="margin-top:10px" onclick="loadInvoice()">Coba Lagi</button></div>`;
+    });
+}
+
+function renderInvoice(res){
+  const o = res.order, st = res.store || {};
+  el("hdr-sub").textContent = "Invoice #" + o.orderCode;
+  const flow = ["Baru","Diproses","Siap Kirim","Selesai"];
+  const curIdx = flow.indexOf(o.status);
+  const canceled = o.status === "Dibatalkan";
+  const dp = Math.max(0, Number(o.dpAmount || 0));
+  const sisa = Math.max(0, Number(o.total || 0) - dp);
+  const delTxt = o.deliveryDate ? fmtDateOnly(o.deliveryDate) : "";
+
+  const statusNote = canceled
+    ? "Pesanan ini dibatalkan."
+    : (o.status === "Baru"
+        ? (dp > 0 ? "Menunggu pembayaran DP / uang muka." : "Menunggu konfirmasi pembayaran.")
+        : (o.status === "Diproses"
+            ? (dp > 0 ? "DP diterima! Pesanan sedang diproses." : "Pesanan sedang diproses.")
+            : (o.status === "Siap Kirim" ? "Pesanan sudah siap diantar ke lokasimu." : "Pesanan telah selesai. Terima kasih!")));
+
+  const stepsHtml = canceled ? "" : `
+    <div class="steps">
+      ${flow.map((s, i) => {
+        const cls = i < curIdx ? "step done" : (i === curIdx ? "step active" : "step");
+        const icon = i < curIdx ? "✓" : (i + 1);
+        return `<div class="${cls}"><div class="dot">${icon}</div>${esc(s)}</div>`;
+      }).join("")}
+    </div>`;
+
+  const itemsHtml = (o.items || []).map(it => `
+    <div class="row">
+      <span>${esc(it.name)}${it.toppingsText ? " (" + esc(it.toppingsText) + ")" : ""} × ${it.qty}</span>
+      <b>${rp(it.lineTotal)}</b>
+    </div>`).join("");
+
+  const waDigits = String(st.wa || "").replace(/[^\d]/g, "");
+  const waNum = waDigits.startsWith("0") ? ("62" + waDigits.slice(1)) : waDigits;
+
+  el("app").innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;font-weight:800;color:#6b7280">#${esc(o.orderCode)}</span>
+        <span class="badge" style="background:${canceled?'#fee2e2':'#dcfce7'};color:${canceled?'#991b1b':'#166534'}">${esc(o.status)}</span>
+      </div>
+      ${stepsHtml}
+      <div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:12.5px;font-weight:700">${esc(statusNote)}</div>
+      <div style="margin-top:10px;font-size:13px;color:#374151;line-height:1.5">
+        <b>${esc(o.customerName)}</b> (${esc(o.customerPhoneMasked || "")})<br>
+        ${delTxt ? `<span style="color:#0369a1;font-weight:800">📅 Jadwal Kirim: ${esc(delTxt)}</span><br>` : ""}
+        📍 ${esc(o.customerAddress)}
+      </div>
+    </div>
+
+    ${(o.status === "Baru" && (st.bankInfo || st.qrisImage)) ? `
+      <div class="card" style="border-color:#fde68a;background:#fffbeb">
+        <div style="font-weight:900;font-size:14px;color:#92400e;margin-bottom:6px">💳 ${dp > 0 ? ("Pembayaran DP: " + rp(dp)) : ("Pembayaran: " + rp(o.total))}</div>
+        ${st.bankInfo ? `
+          <div style="background:#fff;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;font-size:13px;white-space:pre-line;margin-bottom:8px">${esc(st.bankInfo)}</div>
+          <button class="btn btn-out" style="padding:8px;font-size:12.5px;margin-bottom:10px" onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(st.bankInfo)});toast('Info rekening disalin ✓')">📋 Salin Rekening</button>
+        ` : ""}
+        ${st.qrisImage ? `
+          <div style="text-align:center">
+            <div style="font-size:11.5px;font-weight:800;color:#92400e;margin-bottom:5px">SCAN QRIS PEMBAYARAN</div>
+            <img src="${esc(st.qrisImage)}" alt="QRIS" style="max-width:220px;width:100%;border-radius:12px;border:1px solid #e5e7eb;background:#fff">
+          </div>` : ""}
+      </div>` : ""}
+
+    <div class="card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:6px">🧾 Rincian Pesanan</div>
+      ${itemsHtml}
+      ${Number(o.shippingFee || 0) > 0 ? `<div class="row"><span>Ongkos Kirim</span><b>${rp(o.shippingFee)}</b></div>` : ""}
+      <div class="line"></div>
+      <div class="row" style="font-size:16px;font-weight:900;color:#0f6e4f"><span>Total Tagihan</span><span>${rp(o.total)}</span></div>
+      ${dp > 0 ? `
+        <div class="row" style="color:#0369a1;font-weight:800"><span>${o.status === "Baru" ? "Tagihan DP / Uang Muka" : "DP Sudah Dibayar"}</span><span>${rp(dp)}</span></div>
+        <div class="row" style="font-size:15px;font-weight:900;color:${sisa > 0 ? '#b45309' : '#15803d'}"><span>Sisa Tagihan</span><span>${sisa > 0 ? rp(sisa) : "LUNAS"}</span></div>
+      ` : ""}
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button class="btn btn-main" onclick="downloadInvoiceJpg()">📥 Download Struk (JPG)</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-soft" style="flex:1" onclick="loadInvoice()">🔄 Cek Status</button>
+        ${waNum ? `<a class="btn btn-out" style="flex:1" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent('Halo Admin, saya mau konfirmasi pesanan #' + o.orderCode)}">💬 Chat Admin</a>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function loadImgCors(src){
+  return new Promise(resolve => {
+    if(!src){ resolve(null); return; }
+    const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => resolve(im); im.onerror = () => resolve(null);
+    im.src = src + (src.includes("?") ? "&" : "?") + "t=" + Date.now();
+  });
+}
+
+async function downloadInvoiceJpg(){
+  if(!CUR || !CUR.order) return;
+  toast("Menyiapkan struk JPG...");
+  const o = CUR.order, st = CUR.store || {};
+  const dp = Math.max(0, Number(o.dpAmount || 0));
+  const total = Math.max(0, Number(o.total || 0));
+  const sisa = Math.max(0, total - dp);
+  const delTxt = o.deliveryDate ? fmtDateOnly(o.deliveryDate) : "";
+  const bankLines = (st.bankInfo && o.status === "Baru") ? String(st.bankInfo).split("\n").filter(Boolean) : [];
+  const qrisImg = (st.qrisImage && o.status === "Baru") ? await loadImgCors(st.qrisImage) : null;
+
+  const W = 720;
+  const items = o.items || [];
+  const H = 330 + Math.max(1, items.length) * 34 + (dp > 0 ? 78 : 0) + (bankLines.length ? (36 + bankLines.length * 24) : 0) + (qrisImg ? 330 : 0) + 90;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, W, 118); g.addColorStop(0, "#13805c"); g.addColorStop(1, "#0a4f38");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 118);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 28px sans-serif";
+  ctx.fillText(String(st.name || "Rasaki Anak Mama").toUpperCase(), 34, 52);
+  ctx.font = "18px sans-serif"; ctx.fillText("INVOICE PO  •  #" + o.orderCode, 34, 86);
+  ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fillRect(W - 190, 38, 156, 38);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(String(o.status || "Baru").toUpperCase(), W - 112, 63); ctx.textAlign = "left";
+
+  let y = 158;
+  ctx.fillStyle = "#111827"; ctx.font = "bold 21px sans-serif";
+  ctx.fillText(String(o.customerName || ""), 34, y); y += 28;
+  ctx.font = "17px sans-serif"; ctx.fillStyle = "#4b5563";
+  ctx.fillText(String(o.customerAddress || "").slice(0, 68), 34, y);
+  if(delTxt){ y += 28; ctx.fillStyle = "#0369a1"; ctx.font = "bold 18px sans-serif"; ctx.fillText("Jadwal Kirim: " + delTxt, 34, y); }
+  y += 22; ctx.strokeStyle = "#cbd5e1"; ctx.setLineDash([7,6]); ctx.beginPath(); ctx.moveTo(34,y); ctx.lineTo(W-34,y); ctx.stroke(); ctx.setLineDash([]); y += 32;
+
+  ctx.fillStyle = "#111827";
+  items.forEach(it => {
+    const lbl = String(it.name || "") + " x" + (it.qty || 1) + (it.toppingsText ? " (" + it.toppingsText + ")" : "");
+    ctx.font = "18px sans-serif"; ctx.textAlign = "left"; ctx.fillText(lbl.slice(0,44), 34, y);
+    ctx.font = "bold 18px sans-serif"; ctx.textAlign = "right"; ctx.fillText(rp(it.lineTotal), W-34, y); y += 34;
+  });
+  if(Number(o.shippingFee||0)>0){
+    ctx.font = "18px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#374151"; ctx.fillText("Ongkos Kirim", 34, y);
+    ctx.font = "bold 18px sans-serif"; ctx.textAlign = "right"; ctx.fillText(rp(o.shippingFee), W-34, y); y += 30;
+  }
+  ctx.strokeStyle = "#cbd5e1"; ctx.setLineDash([7,6]); ctx.beginPath(); ctx.moveTo(34,y); ctx.lineTo(W-34,y); ctx.stroke(); ctx.setLineDash([]); y += 34;
+
+  ctx.fillStyle = "#0f6e4f"; ctx.font = "bold 24px sans-serif";
+  ctx.textAlign = "left"; ctx.fillText("TOTAL TAGIHAN", 34, y); ctx.textAlign = "right"; ctx.fillText(rp(total), W-34, y); y += 34;
+  if(dp > 0){
+    ctx.fillStyle = "#0369a1"; ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "left"; ctx.fillText(o.status === "Baru" ? "TAGIHAN DP / UANG MUKA" : "DP SUDAH DIBAYAR", 34, y);
+    ctx.textAlign = "right"; ctx.fillText(rp(dp), W-34, y); y += 32;
+    ctx.fillStyle = sisa > 0 ? "#b45309" : "#15803d"; ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "left"; ctx.fillText("SISA TAGIHAN", 34, y);
+    ctx.textAlign = "right"; ctx.fillText(sisa > 0 ? rp(sisa) : "LUNAS", W-34, y); y += 36;
+  }
+  if(bankLines.length){
+    ctx.fillStyle = "#f0fdf4"; ctx.fillRect(34, y, W-68, 28 + bankLines.length*24 + 14);
+    ctx.strokeStyle = "#bbf7d0"; ctx.strokeRect(34, y, W-68, 28 + bankLines.length*24 + 14);
+    ctx.fillStyle = "#0f6e4f"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "left"; ctx.fillText("Rekening Pembayaran:", 48, y+26);
+    ctx.fillStyle = "#111827"; ctx.font = "17px sans-serif";
+    bankLines.forEach((bl, i) => ctx.fillText(bl, 48, y+52+i*24));
+    y += 28 + bankLines.length*24 + 30;
+  }
+  if(qrisImg){
+    ctx.fillStyle = "#0f6e4f"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("SCAN QRIS PEMBAYARAN", W/2, y+18);
+    const qs = 270, ratio = qrisImg.width / Math.max(1, qrisImg.height);
+    const qw = ratio > 1 ? qs : qs*ratio, qh = ratio > 1 ? qs/ratio : qs;
+    ctx.drawImage(qrisImg, (W-qw)/2, y+32, qw, qh);
+  }
+  ctx.textAlign = "center"; ctx.fillStyle = "#6b7280"; ctx.font = "15px sans-serif";
+  ctx.fillText("Terima kasih sudah memesan di " + (st.name || "Rasaki Anak Mama"), W/2, H-32);
+
+  const a = document.createElement("a");
+  a.download = "Invoice-" + o.orderCode + ".jpg";
+  a.href = cv.toDataURL("image/jpeg", 0.92);
+  a.click();
+  toast("Struk JPG berhasil diunduh ✓");
+}
+
+loadInvoice();
+</script>
+</body>
+</html>
