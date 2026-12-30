@@ -811,7 +811,7 @@ window.foodRender = function(){
             }
             return "";
           })()}
-          ${(m.shipPromo && m.shipPromo.type === "free") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700">🚚 FREE ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : ((m.shipPromo && m.shipPromo.type === "discount") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700">💸 DISKON ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : '')}
+          ${(m.shipPromo && m.shipPromo.type === "free") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700">🚚 FREE ONGKIR${(Number(m.shipPromo.discount) > 0 || Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000) > 0) ? ' s/d ' + rupiah(Number(m.shipPromo.discount) > 0 ? Number(m.shipPromo.discount) : Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000)) : ''}${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : ((m.shipPromo && m.shipPromo.type === "discount") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700">💸 DISKON ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : '')}
           <button class="add" ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${m.stock ? '+ Booking' : 'Stok Habis'}</button>
           <div class="sub2">${escapeHTML(CONFIG.DELIVERY_TEXT || "")}</div>
         </div>
@@ -962,10 +962,11 @@ window.foodQty = (key, delta) => { if(!cart[key]) return; cart[key].qty += delta
 
 function getFreeShipPromo(subtotal, rawFee){
   if(!CONFIG.SHIPPING_ENABLED){
-    return { enabled: false, active: false, needMore: 0, discount: 0, finalFee: 0, mode: "", minTotal: 0, discCfg: 0, lines: [] };
+    return { enabled: false, active: false, needMore: 0, discount: 0, finalFee: 0, mode: "", minTotal: 0, discCfg: 0, capCfg: 0, lines: [] };
   }
+  const globalCap = Math.max(0, Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000));
   const items = Object.values(cart);
-  let freeQty = 0, freeMin = Infinity;
+  let freeQty = 0, freeMin = Infinity, freeProdCap = 0;
   let discQty = 0, discMin = Infinity, discMaxVal = 0;
   let plainQty = 0;
   items.forEach(it => {
@@ -974,6 +975,8 @@ function getFreeShipPromo(subtotal, rawFee){
     if(sp.type === "free"){
       freeQty += q;
       freeMin = Math.min(freeMin, Math.max(1, Number(sp.minQty || 1)));
+      const pCap = Math.max(0, Number(sp.discount || 0));
+      if(pCap > 0) freeProdCap = Math.max(freeProdCap, pCap);
     } else if(sp.type === "discount"){
       discQty += q;
       discMin = Math.min(discMin, Math.max(1, Number(sp.minQty || 1)));
@@ -987,43 +990,74 @@ function getFreeShipPromo(subtotal, rawFee){
   if(hasLabeled){
     const freeOk = freeQty > 0 && freeQty >= freeMin;
     const discOk = discQty > 0 && discQty >= discMin && discMaxVal > 0;
+    const effCap = freeProdCap > 0 ? freeProdCap : globalCap;
+    const freeDiscAmt = effCap > 0 ? Math.min(rawFee, effCap) : rawFee;
+    const discAmt = discOk ? Math.min(rawFee, discMaxVal) : 0;
     const lines = [];
     if(freeQty > 0){
-      if(freeOk) lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`🚚 Free Ongkir aktif (${freeQty} pcs berlabel Free Ongkir) — Ongkir Rp0!` });
-      else lines.push({ bg:"#eff6ff", bd:"#bfdbfe", cl:"#1e40af", txt:`🚚 Free Ongkir: ${freeQty}/${freeMin} pcs (tambah ${freeMin - freeQty} pcs berlabel Free Ongkir lagi)` });
+      if(freeOk){
+        if(effCap > 0 && rawFee > effCap){
+          lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`🚚 Free Ongkir s/d ${rupiah(effCap)} aktif (${freeQty} pcs) — Hemat ${rupiah(freeDiscAmt)}, sisa bayar ${rupiah(rawFee - freeDiscAmt)}` });
+        } else {
+          lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`🚚 Free Ongkir aktif (${freeQty} pcs${effCap > 0 ? ', maks. ' + rupiah(effCap) : ''}) — Ongkir Rp0!` });
+        }
+      } else {
+        lines.push({ bg:"#eff6ff", bd:"#bfdbfe", cl:"#1e40af", txt:`🚚 Free Ongkir${effCap > 0 ? ' s/d ' + rupiah(effCap) : ''}: ${freeQty}/${freeMin} pcs (tambah ${freeMin - freeQty} pcs lagi)` });
+      }
     }
     if(discQty > 0){
-      if(discOk) lines.push({ bg:"#fef9c3", bd:"#fde047", cl:"#854d0e", txt: freeOk ? `💸 Diskon Ongkir ${rupiah(discMaxVal)} juga terpenuhi (${discQty} pcs), otomatis dipakai Free Ongkir Rp0.` : `💸 Diskon Ongkir aktif (${discQty} pcs berlabel sama) — Hemat ${rupiah(Math.min(rawFee, discMaxVal))}` });
-      else lines.push({ bg:"#fff7ed", bd:"#fed7aa", cl:"#9a3412", txt:`💸 Diskon Ongkir: ${discQty}/${discMin} pcs (tambah ${discMin - discQty} pcs berlabel Diskon Ongkir lagi)` });
+      if(discOk){
+        lines.push({ bg:"#fef9c3", bd:"#fde047", cl:"#854d0e", txt: (freeOk && freeDiscAmt >= discAmt)
+          ? `💸 Diskon Ongkir ${rupiah(discMaxVal)} juga terpenuhi, otomatis dipakai potongan terbesar (${rupiah(freeDiscAmt)}).`
+          : `💸 Diskon Ongkir aktif (${discQty} pcs) — Hemat ${rupiah(discAmt)}`
+        });
+      } else {
+        lines.push({ bg:"#fff7ed", bd:"#fed7aa", cl:"#9a3412", txt:`💸 Diskon Ongkir: ${discQty}/${discMin} pcs (tambah ${discMin - discQty} pcs lagi)` });
+      }
     }
     if(plainQty > 0){
       lines.push({ bg:"#f3f4f6", bd:"#e5e7eb", cl:"#4b5563", txt:`📦 ${plainQty} pcs tanpa promo ongkir (tidak dihitung ke syarat promo)` });
     }
-    const discount = freeOk ? rawFee : (discOk ? Math.min(rawFee, discMaxVal) : 0);
+    const discount = Math.max(freeOk ? freeDiscAmt : 0, discOk ? discAmt : 0);
     return {
       enabled: true,
-      active: freeOk || discOk,
+      active: discount > 0,
       needMore: 0,
       discount: discount,
       finalFee: Math.max(0, rawFee - discount),
-      mode: freeOk ? "free" : (discOk ? "discount" : ""),
+      mode: (freeOk && freeDiscAmt >= discAmt) ? "free" : (discOk ? "discount" : ""),
       minTotal: 0,
       discCfg: discMaxVal,
+      capCfg: effCap,
       lines: lines
     };
   }
 
-  // Fallback: aturan global tab Toko (hanya berlaku jika tidak ada produk berlabel khusus di keranjang)
+  // Fallback: aturan global tab Promo (Shopee-style cap untuk mode free)
   const enabled = !!CONFIG.FREE_SHIPPING_ENABLED;
   const minTotal = Number(CONFIG.FREE_SHIPPING_MIN_TOTAL || 0);
   const mode = String(CONFIG.FREE_SHIPPING_MODE || "free");
   const discCfg = Number(CONFIG.FREE_SHIPPING_DISCOUNT || 0);
-  if(!enabled || minTotal <= 0) return { enabled: false, active: false, needMore: 0, discount: 0, finalFee: rawFee, mode: mode, minTotal: minTotal, discCfg: discCfg, lines: [] };
+  if(!enabled || minTotal <= 0) return { enabled: false, active: false, needMore: 0, discount: 0, finalFee: rawFee, mode: mode, minTotal: minTotal, discCfg: discCfg, capCfg: globalCap, lines: [] };
   if(subtotal >= minTotal){
-    const discount = mode === "free" ? rawFee : Math.min(rawFee, Math.max(0, discCfg));
-    return { enabled: true, active: true, needMore: 0, discount: discount, finalFee: Math.max(0, rawFee - discount), mode: mode, minTotal: minTotal, discCfg: discCfg, lines: [] };
+    const rawFreeDisc = globalCap > 0 ? Math.min(rawFee, globalCap) : rawFee;
+    const discount = mode === "free" ? rawFreeDisc : Math.min(rawFee, Math.max(0, discCfg));
+    const lines = [];
+    if(mode === "free" && globalCap > 0 && rawFee > globalCap){
+      lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`🚚 Free Ongkir s/d ${rupiah(globalCap)} aktif — Hemat ${rupiah(discount)}, sisa bayar ${rupiah(rawFee - discount)}` });
+    } else if(discount >= rawFee && rawFee > 0){
+      lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`🚚 Gratis Ongkir aktif — Ongkir Rp0!` });
+    } else if(discount > 0){
+      lines.push({ bg:"#dcfce7", bd:"#86efac", cl:"#166534", txt:`💸 Potongan Ongkir ${rupiah(discount)} aktif!` });
+    }
+    return { enabled: true, active: discount > 0, needMore: 0, discount: discount, finalFee: Math.max(0, rawFee - discount), mode: mode, minTotal: minTotal, discCfg: discCfg, capCfg: globalCap, lines: lines };
   }
-  return { enabled: true, active: false, needMore: minTotal - subtotal, discount: 0, finalFee: rawFee, mode: mode, minTotal: minTotal, discCfg: discCfg, lines: [] };
+  const need = minTotal - subtotal;
+  const capHint = mode === "free" ? (globalCap > 0 ? ` s/d ${rupiah(globalCap)}` : "") : ` ${rupiah(discCfg)}`;
+  return {
+    enabled: true, active: false, needMore: need, discount: 0, finalFee: rawFee, mode: mode, minTotal: minTotal, discCfg: discCfg, capCfg: globalCap,
+    lines: [{ bg:"#eff6ff", bd:"#bfdbfe", cl:"#1e40af", txt:`🚚 Belanja ${rupiah(need)} lagi untuk ${mode === "free" ? "Free Ongkir" : "Potongan Ongkir"}${capHint}!` }]
+  };
 }
 
 function foodUpdateCart(){
