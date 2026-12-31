@@ -296,7 +296,7 @@ function renderPartners(){
       ? ("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(pt.lat + "," + pt.lng))
       : (pt.address ? ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pt.address)) : "");
     const phoneDigits = String(pt.phone || "").replace(/[^\d]/g, "");
-    const waDigits = phoneDigits.startsWith("0") ? "62" + phoneDigits.slice(1) : phoneDigits;
+    const waDigits = !phoneDigits ? "" : (phoneDigits.startsWith("62") ? phoneDigits : (phoneDigits.startsWith("0") ? "62" + phoneDigits.slice(1) : (phoneDigits.startsWith("8") ? "62" + phoneDigits : phoneDigits)));
     return `
       <div class="card">
         <div style="display:flex;gap:10px;align-items:flex-start">
@@ -490,7 +490,7 @@ function render(){
       ? o.gpsLink
       : ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(o.customerAddress || ""));
     const phoneDigits = String(o.customerPhone || "").replace(/[^\d]/g, "");
-    const waDigits = phoneDigits.startsWith("0") ? "62" + phoneDigits.slice(1) : phoneDigits;
+    const waDigits = !phoneDigits ? "" : (phoneDigits.startsWith("62") ? phoneDigits : (phoneDigits.startsWith("0") ? "62" + phoneDigits.slice(1) : (phoneDigits.startsWith("8") ? "62" + phoneDigits : phoneDigits)));
 
     // Tampilkan HANYA total / sisa tagihan (tanpa harga satuan per produk)
     const dpAmt = Number(o.dpAmount || 0);
