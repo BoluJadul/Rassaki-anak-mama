@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -151,7 +152,7 @@ function renderInvoice(res){
         ${st.qrisImage ? `
           <div style="text-align:center">
             <div style="font-size:11.5px;font-weight:800;color:#92400e;margin-bottom:5px">SCAN QRIS PEMBAYARAN</div>
-            <img src="${esc(st.qrisImage)}" alt="QRIS" style="max-width:220px;width:100%;border-radius:12px;border:1px solid #e5e7eb;background:#fff">
+            <img src="${esc(st.qrisImage)}" alt="QRIS" style="max-width:320px;width:100%;border-radius:12px;border:1px solid #e5e7eb;background:#fff">
           </div>` : ""}
       </div>` : ""}
 
@@ -199,7 +200,14 @@ async function downloadInvoiceJpg(){
 
   const W = 720;
   const items = o.items || [];
-  const H = 330 + Math.max(1, items.length) * 34 + (dp > 0 ? 78 : 0) + (bankLines.length ? (36 + bankLines.length * 24) : 0) + (qrisImg ? 330 : 0) + 90;
+  let qw = 0, qh = 0;
+  if(qrisImg){
+    const maxQw = W - 120, maxQh = 760;
+    const ratio = qrisImg.width / Math.max(1, qrisImg.height);
+    qw = maxQw; qh = Math.round(maxQw / ratio);
+    if(qh > maxQh){ qh = maxQh; qw = Math.round(maxQh * ratio); }
+  }
+  const H = 330 + Math.max(1, items.length) * 34 + (dp > 0 ? 78 : 0) + (bankLines.length ? (36 + bankLines.length * 24) : 0) + (qrisImg ? (qh + 68) : 0) + 90;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
 
@@ -252,11 +260,12 @@ async function downloadInvoiceJpg(){
     y += 28 + bankLines.length*24 + 30;
   }
   if(qrisImg){
-    ctx.fillStyle = "#0f6e4f"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("SCAN QRIS PEMBAYARAN", W/2, y+18);
-    const qs = 270, ratio = qrisImg.width / Math.max(1, qrisImg.height);
-    const qw = ratio > 1 ? qs : qs*ratio, qh = ratio > 1 ? qs/ratio : qs;
-    ctx.drawImage(qrisImg, (W-qw)/2, y+32, qw, qh);
+    ctx.fillStyle = "#0f6e4f"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("SCAN QRIS PEMBAYARAN", W/2, y+20);
+    const qx = (W - qw) / 2, qy = y + 34;
+    ctx.drawImage(qrisImg, qx, qy, qw, qh);
+    ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 2;
+    ctx.strokeRect(qx, qy, qw, qh);
   }
   ctx.textAlign = "center"; ctx.fillStyle = "#6b7280"; ctx.font = "15px sans-serif";
   ctx.fillText("Terima kasih sudah memesan di " + (st.name || "Rasaki Anak Mama"), W/2, H-32);
