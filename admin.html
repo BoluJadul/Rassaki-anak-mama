@@ -2495,7 +2495,11 @@ let PENDING_WA_ORDER_ID = 0;
 let PENDING_WA_TEXT = "";
 function getWaPhoneDigits_(rawPhone){
   const pd = String(rawPhone || "").replace(/[^\d]/g, "");
-  return pd.startsWith("0") ? ("62" + pd.slice(1)) : pd;
+  if(!pd) return "";
+  if(pd.startsWith("62")) return pd;
+  if(pd.startsWith("0")) return "62" + pd.slice(1);
+  if(pd.startsWith("8")) return "62" + pd;
+  return pd;
 }
 function openStatusWaPrompt(id, statusName){
   const o = (STATE.orders || []).find(x => x.id === id);
