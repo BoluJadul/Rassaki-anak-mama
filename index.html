@@ -913,18 +913,35 @@ function getNextWholesaleTier(totalQty){
 }
 const foodCount = () => Object.values(cart).reduce((a, item) => a + item.qty, 0);
 const foodItemBasePrice = item => item.price + item.toppings.reduce((s, t) => s + Number(t.price || 0), 0);
-const foodItemPrice = (item, totalQtyOverride) => {
+const foodProductQty = prodId => Object.values(cart)
+  .filter(it => Number(it.id) === Number(prodId))
+  .reduce((s, it) => s + Number(it.qty || 0), 0);
+
+const foodItemPriceInfo = (item, totalQtyOverride) => {
   const base = foodItemBasePrice(item);
   const totalQty = totalQtyOverride !== undefined ? totalQtyOverride : foodCount();
   const topAmt = item.toppings.reduce((s, t) => s + Number(t.price || 0), 0);
   const prodObj = menus.find(m => Number(m.id) === Number(item.id));
-  let evPrice = null;
+  const prodQty = Math.max(foodProductQty(item.id), Number(item.qty || 1));
+
+  let best = base;
+  let source = "";
+  let evName = "";
+
+  // Cek Diskon Event (DiskonEvent) berdasarkan jumlah produk ini di keranjang (boleh beda topping)
   if(prodObj){
-    const ev = getEventDiscountForProduct(prodObj, item.qty || 1);
-    if(ev) evPrice = ev.price + topAmt;
+    const ev = getEventDiscountForProduct(prodObj, prodQty);
+    if(ev){
+      const evWithTop = ev.price + topAmt;
+      if(evWithTop < best){
+        best = evWithTop;
+        source = "promo";
+        evName = ev.name || "Promo";
+      }
+    }
   }
 
-  // Prioritas 1: harga grosir khusus produk ini (opsional di form Edit Produk)
+  // Cek harga grosir khusus produk ini (opsional di form Edit Produk)
   if(Array.isArray(item.wholesale) && item.wholesale.length){
     let pTier = null;
     const sorted = [...item.wholesale]
@@ -936,20 +953,77 @@ const foodItemPrice = (item, totalQtyOverride) => {
     }
     if(pTier){
       const pWithTop = pTier.price + topAmt;
-      return pWithTop < base ? pWithTop : base;
+      if(pWithTop < best){
+        best = pWithTop;
+        source = "grosir";
+        evName = "";
+      }
     }
-    return base;
+    return { price: best, source, evName };
   }
 
-  // Prioritas 2: aturan grosir global dari Tab Toko
+  // Cek aturan grosir global dari Tab Promo
   const tier = getActiveWholesaleTier(totalQty);
-  if(!tier) return base;
-  if((CONFIG.WHOLESALE_MODE || "discount") === "fixed"){
-    const fixedWithTop = tier.value + topAmt;
-    return fixedWithTop < base ? fixedWithTop : base;
+  if(tier){
+    const wsPrice = ((CONFIG.WHOLESALE_MODE || "discount") === "fixed")
+      ? (tier.value + topAmt)
+      : Math.max(0, base - tier.value);
+    if(wsPrice < best){
+      best = wsPrice;
+      source = "grosir";
+      evName = "";
+    }
   }
-  return Math.max(0, base - tier.value);
+  return { price: best, source, evName };
 };
+
+const foodItemPrice = (item, totalQtyOverride) => foodItemPriceInfo(item, totalQtyOverride).price;
+
+function getEventPromoBanners(){
+  if(!Array.isArray(discounts) || !discounts.length) return [];
+  const now = Date.now();
+  const seen = new Set();
+  const out = [];
+  const seenProds = new Set();
+  Object.values(cart).forEach(it => {
+    const pid = Number(it.id);
+    if(seenProds.has(pid)) return;
+    seenProds.add(pid);
+    const prodObj = menus.find(m => Number(m.id) === pid);
+    if(!prodObj) return;
+    const q = foodProductQty(pid);
+    const activeEv = getEventDiscountForProduct(prodObj, q);
+    if(activeEv){
+      const key = "ok_" + activeEv.name + "_" + pid;
+      if(!seen.has(key)){
+        seen.add(key);
+        const lbl = activeEv.discType === "percent" ? (activeEv.discValue + "%") : rupiah(activeEv.discValue);
+        out.push({ active: true, txt: `⚡ ${escapeHTML(activeEv.name)} aktif untuk ${escapeHTML(prodObj.name)} (-${lbl})!` });
+      }
+      return;
+    }
+    // Cek apakah ada promo event minQty > 1 yang belum terpenuhi untuk produk ini
+    const upcoming = discounts.find(d => {
+      if(!d || d.active === false) return false;
+      if(d.startAt && now < new Date(d.startAt).getTime()) return false;
+      if(d.endAt && now > new Date(d.endAt).getTime()) return false;
+      const pIds = Array.isArray(d.productIds) ? d.productIds.map(Number) : [];
+      if(pIds.length && !pIds.includes(pid)) return false;
+      return Number(d.minQty || 1) > q;
+    });
+    if(upcoming){
+      const minQ = Number(upcoming.minQty || 1);
+      const need = Math.max(1, minQ - q);
+      const lbl = upcoming.discType === "percent" ? (upcoming.discValue + "%") : rupiah(upcoming.discValue);
+      const key = "up_" + (upcoming.name || "") + "_" + pid;
+      if(!seen.has(key)){
+        seen.add(key);
+        out.push({ active: false, txt: `⚡ Tambah ${need} pcs ${escapeHTML(prodObj.name)} lagi untuk ${escapeHTML(upcoming.name || "Promo")} (-${lbl})!` });
+      }
+    }
+  });
+  return out;
+}
 const foodSubtotal = () => {
   const totalQty = foodCount();
   return Object.values(cart).reduce((s, item) => s + (foodItemPrice(item, totalQty) * item.qty), 0);
@@ -1146,11 +1220,32 @@ function foodUpdateCart(){
   if(coWsRow && coWsSave){
     coWsRow.style.display = "none";
   }
-  el("food-cart-items").innerHTML = wsBanner + (Object.values(cart).map(item => {
+  const evBanners = getEventPromoBanners();
+  const evBannerHtml = evBanners.map(b => b.active
+    ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px">${b.txt}</div>`
+    : `<div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px">${b.txt}</div>`
+  ).join("");
+  if(coWsInfo){
+    const combinedParts = [];
+    if(evBannerHtml) combinedParts.push(evBannerHtml);
+    if(wsBanner) combinedParts.push(wsBanner);
+    if(combinedParts.length){
+      coWsInfo.style.background = "transparent";
+      coWsInfo.style.border = "0";
+      coWsInfo.style.padding = "0";
+      coWsInfo.innerHTML = combinedParts.join("");
+      coWsInfo.style.display = "block";
+    } else {
+      coWsInfo.style.display = "none";
+    }
+  }
+  el("food-cart-items").innerHTML = evBannerHtml + wsBanner + (Object.values(cart).map(item => {
     const baseP = foodItemBasePrice(item);
-    const unitP = foodItemPrice(item, count);
+    const pInfo = foodItemPriceInfo(item, count);
+    const unitP = pInfo.price;
+    const tagTxt = pInfo.source === "promo" ? ` (${escapeHTML(pInfo.evName || "Promo")})` : (pInfo.source === "grosir" ? " (grosir)" : "");
     const priceHtml = unitP < baseP
-      ? `<span style="text-decoration:line-through;color:#999;margin-right:4px">${rupiah(baseP)}</span><b style="color:#16864a">${rupiah(unitP)}</b> / produk`
+      ? `<span style="text-decoration:line-through;color:#999;margin-right:4px">${rupiah(baseP)}</span><b style="color:#16864a">${rupiah(unitP)}</b> / produk${tagTxt}`
       : `${rupiah(unitP)} / produk`;
     return `
     <div class="cartline">
@@ -1287,10 +1382,12 @@ function foodBuildReceipt(){
   Object.values(cart).forEach(item => {
     const toppingText = item.toppings.length ? item.toppings.map(t => t.name).join(", ") : "Tanpa topping";
     const baseP = foodItemBasePrice(item);
-    const price = foodItemPrice(item, totalQtyRec), lineTotal = price * item.qty;
+    const pInfo = foodItemPriceInfo(item, totalQtyRec);
+    const price = pInfo.price, lineTotal = price * item.qty;
+    const lblTag = pInfo.source === "promo" ? ("promo: " + (pInfo.evName || "Event")) : "grosir";
     payloadItems.push({ id: item.id, name: item.name, qty: item.qty, price, toppingsText: item.toppings.length ? toppingText : "", lineTotal });
     const pTxt = price < baseP
-      ? `<span style="text-decoration:line-through;color:#999;margin-right:4px">${rupiah(baseP)}</span><b style="color:#16864a">${rupiah(price)}</b> / produk (grosir)`
+      ? `<span style="text-decoration:line-through;color:#999;margin-right:4px">${rupiah(baseP)}</span><b style="color:#16864a">${rupiah(price)}</b> / produk (${escapeHTML(lblTag)})`
       : `${rupiah(price)} / produk`;
     itemRows += `
       <div class="receipt-row">
@@ -1298,7 +1395,7 @@ function foodBuildReceipt(){
         <b>${rupiah(lineTotal)}</b>
       </div>
     `;
-    textItems.push(item.name + " x" + item.qty + "\n   Topping: " + toppingText + "\n   Harga: " + rupiah(price) + (price < baseP ? " (harga grosir)" : "") + "\n   Jumlah: " + rupiah(lineTotal));
+    textItems.push(item.name + " x" + item.qty + "\n   Topping: " + toppingText + "\n   Harga: " + rupiah(price) + (price < baseP ? " (" + lblTag + ")" : "") + "\n   Jumlah: " + rupiah(lineTotal));
   });
 
   currentOrderPayload = {
