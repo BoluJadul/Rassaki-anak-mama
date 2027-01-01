@@ -1,5 +1,5 @@
-const CACHE_NAME = "rasaki-v3-pwa-1";
-const STATIC_FILES = ["./", "./index.html", "./icon-192.png", "./icon-512.png", "./manifest.json"];
+const CACHE_NAME = "rasaki-v3-pwa-2";
+const STATIC_FILES = ["./", "./index.html", "./icon-192.png", "./icon-512.png", "./manifest.json", "./icon-toko-192.png", "./icon-toko-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
