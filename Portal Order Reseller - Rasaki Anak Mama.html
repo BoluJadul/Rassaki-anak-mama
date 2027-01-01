@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f6e4f">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Portal Order Reseller - Rasaki Anak Mama</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:#f4f7f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#111827;padding-bottom:96px;}
+  .top{background:linear-gradient(135deg,#13805c,#0a4f38);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:20;box-shadow:0 3px 12px rgba(10,79,56,.18);}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .brand{font-size:18px;font-weight:900;letter-spacing:-.2px;display:flex;align-items:center;gap:8px;}
+  .badge-rsl{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.3px;}
+  .sub{font-size:12px;opacity:.9;margin-top:3px;}
+  .btn-cart{background:#fff;color:#0f6e4f;border:0;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px;}
+  .wrap{max-width:720px;margin:0 auto;padding:12px;}
+  .notice{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.45;margin-bottom:10px;}
+  .search{width:100%;padding:11px 13px;border-radius:12px;border:1px solid #d1d5db;background:#fff;font-size:14px;margin-bottom:10px;outline:none;}
+  .search:focus{border-color:#0f6e4f;box-shadow:0 0 0 3px rgba(15,110,79,.12);}
+  .cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none;}
+  .cats::-webkit-scrollbar{display:none;}
+  .cat{white-space:nowrap;border:1px solid #d1d5db;background:#fff;color:#374151;padding:6px 13px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .cat.active{background:#0f6e4f;color:#fff;border-color:#0f6e4f;}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .item{background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative;display:flex;flex-direction:column;}
+  .item img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#f3f4f6;display:block;}
+  .po-tag{position:absolute;top:8px;right:8px;background:#0369a1;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  .rsl-tag{position:absolute;top:8px;left:8px;background:#7c3aed;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;}
+  .info{padding:10px;display:flex;flex-direction:column;flex:1;}
+  .info h4{font-size:13.5px;margin:0 0 5px;line-height:1.35;}
+  .price{font-size:14.5px;font-weight:900;color:#0f6e4f;}
+  .old-price{font-size:11px;color:#9ca3af;text-decoration:line-through;font-weight:500;margin-right:4px;}
+  .stock{font-size:11px;color:#15803d;font-weight:700;margin-top:4px;}
+  .stock.po{color:#0369a1;}
+  .stock.out{color:#dc2626;}
+  .sub2{font-size:10.5px;color:#6b7280;margin-top:4px;}
+  .btn-add{margin-top:auto;padding:9px 6px;width:100%;border:0;border-radius:9px;background:#e6f4ee;color:#0f6e4f;font-weight:800;font-size:13px;cursor:pointer;}
+  .btn-add.po{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;}
+  .btn-add:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;}
+  .qty-ctrl{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:#f0fdf4;border:1px solid #86efac;border-radius:9px;padding:3px;}
+  .qty-ctrl.po{background:#f0f9ff;border-color:#7dd3fc;}
+  .qty-ctrl button{width:30px;height:28px;border:0;border-radius:7px;background:#0f6e4f;color:#fff;font-size:16px;font-weight:900;cursor:pointer;}
+  .qty-ctrl.po button{background:#0369a1;}
+  .qty-ctrl span{font-weight:900;font-size:14px;}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;padding:10px 14px;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:25;display:none;}
+  .bar-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .bar-btn{background:#0f6e4f;color:#fff;border:0;border-radius:11px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:50;align-items:flex-end;justify-content:center;}
+  .modal-bg.show{display:flex;}
+  .sheet{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px;}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .sheet-head h3{margin:0;font-size:16px;color:#0f6e4f;}
+  .btn-close{border:0;background:#f3f4f6;border-radius:99px;width:32px;height:32px;font-size:16px;font-weight:800;cursor:pointer;}
+  .field{margin-bottom:10px;}
+  .field label{display:block;font-size:12px;font-weight:800;color:#374151;margin-bottom:4px;}
+  .field input,.field textarea,.field select{width:100%;padding:10px 11px;border-radius:10px;border:1px solid #d1d5db;font-size:14px;font-family:inherit;outline:none;background:#fff;}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:#0f6e4f;}
+  .field textarea{min-height:66px;resize:vertical;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .card{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-bottom:10px;}
+  .cart-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e5e7eb;font-size:13px;}
+  .cart-line:last-child{border-bottom:0;}
+  .btn-primary{width:100%;padding:13px;border:0;border-radius:12px;background:#0f6e4f;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;margin-top:6px;display:block;text-align:center;text-decoration:none;}
+  .btn-wa{background:#16a34a;}
+  .btn-soft{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111827;font-size:13px;font-weight:700;cursor:pointer;margin-top:7px;}
+  .empty{grid-column:1/-1;text-align:center;padding:34px 12px;color:#6b7280;font-size:13.5px;}
+  .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 15px;border-radius:99px;font-size:12.5px;font-weight:700;z-index:80;display:none;}
+  .toast.show{display:block;}
+  .hint{font-size:11px;color:#6b7280;margin-top:3px;}
+  .tnc-list{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#374151;}
+  .tnc-list li{margin-bottom:8px;}
+  .tnc-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#374151;line-height:1.4;margin:8px 0 10px;cursor:pointer;}
+  .tnc-check input{width:17px;height:17px;margin-top:1px;accent-color:#0f6e4f;flex-shrink:0;}
+  .tnc-link{color:#0f6e4f;font-weight:800;text-decoration:underline;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div id="login-gate" style="position:fixed;inset:0;background:linear-gradient(160deg,#13805c,#0a4f38);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px">
+  <div style="background:#fff;width:100%;max-width:380px;border-radius:20px;padding:22px 20px;box-shadow:0 16px 40px rgba(0,0,0,.25)">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:34px">🤝</div>
+      <h2 style="margin:4px 0 4px;font-size:19px;color:#0f6e4f">Login Portal Reseller</h2>
+      <div style="font-size:12.5px;color:#6b7280;line-height:1.4">Khusus reseller terdaftar &amp; disetujui oleh admin Rasaki Anak Mama.</div>
+    </div>
+    <div class="field"><label>No. HP WhatsApp Terdaftar</label><input type="tel" id="lg-phone" placeholder="08xxxxxxxxxx"></div>
+    <div class="field"><label>Kode PIN Reseller</label><input type="password" inputmode="numeric" id="lg-pin" placeholder="Masukkan PIN dari admin" onkeydown="if(event.key==='Enter')doResellerLogin()"></div>
+    <label class="tnc-check">
+      <input type="checkbox" id="lg-tnc">
+      <span>Saya telah membaca &amp; menyetujui <span class="tnc-link" onclick="event.preventDefault();openTnc(false)">Syarat &amp; Ketentuan Reseller</span>.</span>
+    </label>
+    <div id="lg-err" style="display:none;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px"></div>
+    <button class="btn-primary" id="lg-btn" onclick="doResellerLogin()">Masuk Portal Reseller</button>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e5e7eb;text-align:center">
+      <div style="font-size:11.5px;color:#6b7280;line-height:1.45;margin-bottom:8px">
+        Belum terdaftar? Syarat reseller: <b>pernah belanja &amp; menerima produk via kurir toko</b>.
+      </div>
+      <a id="lg-wa-daftar" target="_blank" href="https://api.whatsapp.com/send?phone=6283190382765&text=Halo%20Admin%20Rasaki%20Anak%20Mama%2C%20saya%20sudah%20pernah%20order%20via%20kurir%20dan%20ingin%20daftar%20jadi%20reseller." style="display:inline-block;padding:8px 14px;border-radius:99px;background:#ecfdf5;border:1px solid #a7f3d0;color:#0f6e4f;font-size:12px;font-weight:800;text-decoration:none">💬 Daftar Reseller via WA</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="top">
+  <div class="top-row">
+    <div>
+      <div class="brand"><span id="r-brand">Rasaki Anak Mama</span> <span class="badge-rsl">RESELLER</span></div>
+      <div class="sub">Harga khusus reseller • Stok live dari pusat</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center"><button onclick="openTnc(false)" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 9px;font-size:11.5px;font-weight:700;cursor:pointer" title="Syarat & Ketentuan">📜 S&amp;K</button><button onclick="logoutReseller()" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">Keluar</button><button class="btn-cart" onclick="openCheckout()">🛒 <span id="hdr-count">0</span></button></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="notice">
+    <b>Khusus Reseller (Link Pribadi):</b> Harga yang tampil adalah <b>harga modal reseller</b> (jangan dibagikan ke pembeli umum). Stok tersinkron otomatis dari toko pusat — produk dengan badge <b>Pre-Order</b> berarti stok hari ini habis dan dikirim esok hari.
+  </div>
+  <input class="search" id="r-search" placeholder="🔎 Cari produk..." oninput="renderProducts()">
+  <div class="cats" id="r-cats"></div>
+  <div class="grid" id="r-grid"><div class="empty">⏳ Memuat stok & produk terbaru...</div></div>
+</div>
+
+<div class="bar" id="r-bar">
+  <div class="bar-inner">
+    <div>
+      <div style="font-size:11.5px;color:#6b7280"><span id="bar-count">0</span> pcs dipilih</div>
+      <div style="font-size:16px;font-weight:900;color:#0f6e4f" id="bar-total">Rp0</div>
+    </div>
+    <button class="bar-btn" onclick="openCheckout()">Checkout Reseller →</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="co-modal" onclick="if(event.target===this)closeCheckout()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Form Order Reseller</h3>
+      <button class="btn-close" onclick="closeCheckout()">✕</button>
+    </div>
+
+    <div class="card" id="co-items"></div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Nama Reseller / Pengirim *</label>
+        <input type="text" id="f-rname" placeholder="Nama kamu / toko kamu">
+      </div>
+      <div class="field">
+        <label>No. HP Reseller *</label>
+        <input type="tel" id="f-rphone" placeholder="08xxxxxxxxxx">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Cara Pengiriman</label>
+      <select id="f-ship-mode" onchange="toggleShipMode()">
+        <option value="dropship">Kirim langsung ke Pembeli (Dropship via Kurir Pusat)</option>
+        <option value="reseller">Kirim ke Rumah Reseller / Ambil Sendiri</option>
+      </select>
+    </div>
+
+    <div id="buyer-wrap">
+      <div class="row2">
+        <div class="field">
+          <label>Nama Pembeli *</label>
+          <input type="text" id="f-bname" placeholder="Nama penerima">
+        </div>
+        <div class="field">
+          <label>No. HP Pembeli *</label>
+          <input type="tel" id="f-bphone" placeholder="08xxxxxxxxxx">
+        </div>
+      </div>
+      <div class="field">
+        <label>Alamat Lengkap Pembeli *</label>
+        <textarea id="f-baddr" placeholder="Jalan, nomor rumah, kelurahan, patokan"></textarea>
+      </div>
+      <div class="field">
+        <label>📍 Link Google Maps / Shareloc Pembeli (opsional)</label>
+        <input type="url" id="f-bmaps" placeholder="Tempel link shareloc WA pembeli (https://maps...)">
+        <div class="hint">Agar kurir pusat bisa langsung menuju titik lokasi pembeli.</div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Tanggal Kirim (opsional)</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="field">
+        <label>Metode Bayar ke Pusat</label>
+        <select id="f-pay" onchange="toggleCodNote()">
+          <option value="Transfer Bank">Transfer Bank</option>
+          <option value="QRIS">QRIS</option>
+          <option value="COD / Bayar di Tempat">COD / Bayar di Tempat</option>
+        </select>
+      </div>
+    </div>
+    <div id="cod-ship-note" style="display:none;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:10px;border-radius:10px;font-size:11.5px;line-height:1.45;margin:-4px 0 10px">
+      <div style="margin-bottom:7px"><b>⚠️ Ketentuan COD Kurir Toko:</b> Ongkos kirim <b>wajib dibayar di muka terlebih dahulu</b> sebelum barang dikirim. Hanya <b>selisih harga (keuntungan reseller)</b> yang akan ditransfer Admin ke akun <b>ShopeePay reseller</b> setelah pesanan selesai.</div>
+      <div class="row2" style="margin-top:6px">
+        <div class="field" style="margin-bottom:0">
+          <label style="color:#92400e">Harga Jual ke Pembeli (Rp)</label>
+          <input type="number" inputmode="numeric" id="f-sell-total" placeholder="Contoh: 100000" oninput="updateCodProfit()">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label style="color:#92400e">No. ShopeePay Reseller</label>
+          <input type="tel" id="f-spay" placeholder="08xxxxxxxxxx">
+        </div>
+      </div>
+      <div id="cod-profit-preview" style="display:none;margin-top:6px;padding:6px 8px;border-radius:8px;background:#fef3c7;font-size:11.5px;color:#78350f;font-weight:700"></div>
+    </div>
+
+    <div class="field">
+      <label>Catatan / Topping (opsional)</label>
+      <textarea id="f-note" placeholder="Contoh: Bolu Pandan topping keju 2, meses 1"></textarea>
+    </div>
+
+    <div id="co-actions">
+      <button class="btn-primary btn-wa" onclick="submitResellerWa()">💬 Kirim Order ke WhatsApp Admin</button>
+      <button class="btn-soft" onclick="copyOrderText()">📋 Salin Teks Orderan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="tnc-modal" style="z-index:120" onclick="if(event.target===this && !tncMustAccept)closeTnc()">
+  <div class="sheet" style="max-height:86dvh">
+    <div class="sheet-head">
+      <h3>📜 Syarat &amp; Ketentuan Reseller</h3>
+      <button class="btn-close" id="tnc-close" onclick="closeTnc()">✕</button>
+    </div>
+    <div class="notice" style="margin-bottom:12px">
+      Harap baca dengan saksama sebelum menggunakan <b>Portal Order Reseller Rasaki Anak Mama</b>.
+    </div>
+    <ol class="tnc-list">
+      <li><b>Syarat Menjadi Reseller:</b> Hanya berlaku bagi pelanggan yang <b>sudah pernah berbelanja dan menerima produk melalui pengantaran kurir toko</b> Rasaki Anak Mama, serta telah disetujui oleh Admin.</li>
+      <li><b>Kerahasiaan Akun &amp; Harga Modal:</b> Link portal ini, Kode PIN, dan harga yang tampil bersifat <b>pribadi</b>. Dilarang membagikan link, PIN, atau tangkapan layar harga modal ke pembeli umum.</li>
+      <li><b>Alur Pemesanan:</b> Semua orderan yang dikirim dari portal ini diteruskan ke WhatsApp Admin untuk dicatat manual dan dikonfirmasi ketersediaan serta total akhir.</li>
+      <li><b>Stok Live &amp; Pre-Order:</b> Produk berstatus <b>Tersedia</b> siap dikirim hari ini. Produk dengan badge <b>Pre-Order</b> berarti stok hari ini habis dan akan dikirim <b>esok hari</b>.</li>
+      <li><b>Pengiriman &amp; Dropship:</b> Pastikan Nama, No. HP, Alamat lengkap, dan link shareloc pembeli diisi dengan benar agar kurir tidak salah titik. Ongkir dikonfirmasi oleh Admin.</li>
+      <li><b>Pembayaran &amp; Aturan Ongkir COD:</b> Pembayaran ke toko pusat dilakukan setelah Admin mengonfirmasi pesanan &amp; ongkos kirim. Khusus pesanan <b>COD menggunakan kurir toko</b>, <b>ongkos kirim wajib dibayar di muka terlebih dahulu</b> sebelum pesanan dikirim. Untuk pesanan <b>COD</b>, hanya <b>selisih harga (keuntungan reseller)</b> yang ditransfer oleh Admin ke akun <b>ShopeePay reseller</b> setelah pesanan selesai.</li>
+      <li><b>Etika &amp; Nonaktif Akun:</b> Admin berhak menonaktifkan akses reseller sewaktu-waktu apabila ditemukan penyalahgunaan akun, penyebaran harga modal, atau order fiktif.</li>
+    </ol>
+    <div style="margin-top:14px">
+      <button class="btn-primary" onclick="acceptTnc()">✅ Saya Sudah Baca &amp; Setuju</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+ * PENGATURAN HARGA KHUSUS RESELLER (UBAH DI SINI SAJA)
+ * ---------------------------------------------------------
+ * - RESELLER_DISCOUNT_MODE:
+ *     "percent" = diskon persen dari harga normal (contoh 15 -> -15%)
+ *     "amount"  = potongan rupiah per pcs (contoh 2000 -> -Rp2.000/pcs)
+ * - RESELLER_CUSTOM_PRICES:
+ *     Jika ingin menetapkan harga modal pas untuk produk tertentu.
+ * ========================================================= */
+const ADMIN_API_URL = "https://script.google.com/macros/s/AKfycbyC_EB1rlGt2BCeN46cZcyJe-ZvQhhSZXgqSm6lNUPdtOU6TRkGkYBYTSyPqNIvSIhs/exec";
+const RESELLER_DISCOUNT_MODE = "percent";
+const RESELLER_DISCOUNT_VALUE = 15;
+const RESELLER_CUSTOM_PRICES = {
+  // "Bolu Pandan Oven": 8000,
+  // "Bolu Coklat": 12500
+};
+
+let CONFIG = { STORE_NAME: "Rasaki Anak Mama", ADMIN_WA: "6283190382765", BRAND_ICON: "🍩" };
+let ACTIVE_RESELLER = null;
+let PRODUCTS = [];
+let CART = {};
+let CAT = "Semua";
+
+const el = id => document.getElementById(id);
+const rupiah = n => "Rp" + Math.round(Number(n || 0)).toLocaleString("id-ID");
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function toast(msg, ms=2200){
+  const t = el("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._tm); toast._tm = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+function isItemPO(m){
+  return !!(m.stock && m.stockQty !== null && m.stockQty !== undefined && Number(m.stockQty) <= 0);
+}
+
+function getResellerPrice(m){
+  const norm = Number(m.price || 0);
+  const nameKey = String(m.name || "").trim();
+  if (Object.prototype.hasOwnProperty.call(RESELLER_CUSTOM_PRICES, nameKey)) {
+    const cp = Number(RESELLER_CUSTOM_PRICES[nameKey] || 0);
+    if (cp > 0) return cp;
+  }
+  const effPct = (ACTIVE_RESELLER && ACTIVE_RESELLER.discountPct !== undefined) ? Number(ACTIVE_RESELLER.discountPct) : Number(RESELLER_DISCOUNT_VALUE || 0);
+  if (RESELLER_DISCOUNT_MODE === "amount" && !ACTIVE_RESELLER) {
+    return Math.max(0, norm - Number(RESELLER_DISCOUNT_VALUE || 0));
+  }
+  return Math.max(0, Math.round(norm * (1 - effPct / 100)));
+}
+
+function getWaDigits(raw){
+  const d = String(raw || "").replace(/[^\d]/g, "");
+  if (!d) return "";
+  if (d.startsWith("62")) return d;
+  if (d.startsWith("0")) return "62" + d.slice(1);
+  if (d.startsWith("8")) return "62" + d;
+  return d;
+}
+
+function loadLive(){
+  fetch(ADMIN_API_URL + "?action=getData&t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.json())
+    .then(data => {
+      if (!data || !data.ok) throw new Error("Gagal memuat data.");
+      if (data.config) CONFIG = { ...CONFIG, ...data.config };
+      PRODUCTS = Array.isArray(data.products) ? data.products : [];
+      el("r-brand").textContent = (CONFIG.BRAND_ICON || "🍩") + " " + (CONFIG.STORE_NAME || "Rasaki Anak Mama");
+      renderCats();
+      renderProducts();
+      updateBar();
+    })
+    .catch(() => {
+      el("r-grid").innerHTML = '<div class="empty">Gagal memuat data stok. Coba refresh halaman.</div>';
+    });
+}
+
+function renderCats(){
+  const cats = ["Semua", ...new Set(PRODUCTS.map(p => p.category || "Lainnya"))];
+  el("r-cats").innerHTML = cats.map(c =>
+    `<button class="cat ${c===CAT?'active':''}" onclick="setCat('${esc(c)}')">${esc(c)}</button>`
+  ).join("");
+}
+function setCat(c){ CAT = c; renderCats(); renderProducts(); }
+
+function renderProducts(){
+  const q = el("r-search").value.toLowerCase();
+  const rank = m => !m.stock ? 2 : (isItemPO(m) ? 1 : 0);
+  const list = PRODUCTS
+    .filter(m => (CAT === "Semua" || m.category === CAT) && String(m.name || "").toLowerCase().includes(q))
+    .slice()
+    .sort((a, b) => {
+      const ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      const pa = getResellerPrice(a), pb = getResellerPrice(b);
+      if (pa !== pb) return pa - pb;
+      return String(a.name || "").localeCompare(String(b.name || ""), "id");
+    });
+
+  if (!list.length) {
+    el("r-grid").innerHTML = '<div class="empty">Produk tidak ditemukan.</div>';
+    return;
+  }
+
+  el("r-grid").innerHTML = list.map(m => {
+    const po = isItemPO(m);
+    const rp = getResellerPrice(m);
+    const norm = Number(m.price || 0);
+    const qty = Number(CART[m.id] || 0);
+    const qtyInfo = (m.stock && !po && m.stockQty !== null && m.stockQty !== undefined) ? ` (${m.stockQty})` : "";
+    const discPct = (norm > 0 && rp < norm) ? Math.round((1 - rp / norm) * 100) : 0;
+
+    return `
+      <div class="item">
+        ${discPct > 0 ? `<span class="rsl-tag">-${discPct}%</span>` : ""}
+        ${po ? `<span class="po-tag">Pre-Order</span>` : ""}
+        <img src="${esc(m.image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.src='https://placehold.co/400x400?text=Produk'">
+        <div class="info">
+          <h4>${esc(m.name)}</h4>
+          <div class="price">${rp < norm ? `<span class="old-price">${rupiah(norm)}</span>` : ""}${rupiah(rp)}</div>
+          <div class="stock ${!m.stock ? 'out' : (po ? 'po' : '')}">${!m.stock ? '● Habis' : (po ? '● Stok PO' : '● Tersedia' + qtyInfo)}</div>
+          <div class="sub2">${po ? 'Dikirim Esok Hari' : (m.stock ? 'Siap Kirim' : 'Tidak tersedia')}</div>
+          ${qty > 0 ? `
+            <div class="qty-ctrl ${po ? 'po' : ''}" style="margin-top:9px">
+              <button onclick="chgQty(${m.id}, -1)">−</button>
+              <span>${qty}</span>
+              <button onclick="chgQty(${m.id}, 1)">+</button>
+            </div>
+          ` : `
+            <button class="btn-add ${po ? 'po' : ''}" style="margin-top:9px" ${m.stock ? '' : 'disabled'} onclick="chgQty(${m.id}, 1)">${m.stock ? 'Pesan' : 'Stok Habis'}</button>
+          `}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function chgQty(id, delta){
+  const cur = Number(CART[id] || 0) + delta;
+  if (cur <= 0) delete CART[id];
+  else CART[id] = cur;
+  renderProducts();
+  updateBar();
+  if (el("co-modal").classList.contains("show")) renderCartSummary();
+}
+
+function getCartStats(){
+  let count = 0, total = 0, lines = [];
+  Object.keys(CART).forEach(idStr => {
+    const qty = Number(CART[idStr] || 0);
+    if (qty <= 0) return;
+    const p = PRODUCTS.find(x => String(x.id) === String(idStr));
+    if (!p) return;
+    const rp = getResellerPrice(p);
+    const lt = rp * qty;
+    count += qty; total += lt;
+    lines.push({ p, qty, rp, lt, po: isItemPO(p) });
+  });
+  return { count, total, lines };
+}
+
+function updateBar(){
+  const st = getCartStats();
+  el("hdr-count").textContent = st.count;
+  el("bar-count").textContent = st.count;
+  el("bar-total").textContent = rupiah(st.total);
+  el("r-bar").style.display = st.count > 0 ? "block" : "none";
+}
+
+function toggleShipMode(){
+  const dropship = el("f-ship-mode").value === "dropship";
+  el("buyer-wrap").style.display = dropship ? "block" : "none";
+}
+function updateCodProfit(){
+  const pv = el("cod-profit-preview");
+  if (!pv || !el("f-sell-total")) return;
+  const sell = Number(el("f-sell-total").value || 0);
+  const modal = getCartStats().total;
+  if (sell <= 0) { pv.style.display = "none"; return; }
+  const diff = sell - modal;
+  pv.style.display = "block";
+  if (diff >= 0) {
+    pv.innerHTML = "Estimasi selisih ditransfer ke ShopeePay: <b>" + rupiah(diff) + "</b> (" + rupiah(sell) + " − modal " + rupiah(modal) + ")";
+  } else {
+    pv.innerHTML = "⚠️ Harga jual di bawah harga modal reseller (" + rupiah(modal) + ").";
+  }
+}
+function toggleCodNote(){
+  const isCod = el("f-pay").value.toUpperCase().includes("COD");
+  el("cod-ship-note").style.display = isCod ? "block" : "none";
+  if (isCod) updateCodProfit();
+}
+
+function renderCartSummary(){
+  const st = getCartStats();
+  if (!st.lines.length) {
+    el("co-items").innerHTML = '<div style="font-size:13px;color:#6b7280;text-align:center">Keranjang masih kosong.</div>';
+    return;
+  }
+  el("co-items").innerHTML = st.lines.map(x => `
+    <div class="cart-line">
+      <div style="flex:1;min-width:0">
+        <b>${esc(x.p.name)}</b> ${x.po ? '<span style="font-size:10px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:4px;font-weight:800">PO</span>' : ''}<br>
+        <span style="font-size:11.5px;color:#6b7280">${x.qty} × ${rupiah(x.rp)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <b>${rupiah(x.lt)}</b>
+        <button onclick="chgQty(${x.p.id},-1)" style="width:24px;height:24px;border:0;border-radius:6px;background:#fee2e2;color:#b91c1c;font-weight:900;cursor:pointer">−</button>
+      </div>
+    </div>`).join("") + `
+    <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#0f6e4f;padding-top:8px;margin-top:4px;border-top:1px solid #d1d5db">
+      <span>Total Modal Reseller</span>
+      <span>${rupiah(st.total)}</span>
+    </div>
+    <div class="hint">*Belum termasuk ongkir (dikonfirmasi admin).</div>`;
+  updateCodProfit();
+}
+
+function openCheckout(){
+  const st = getCartStats();
+  if (!st.count) { toast("Pilih produk terlebih dahulu."); return; }
+  // Muat profil reseller tersimpan di HP agar tidak perlu ketik ulang
+  try {
+    const saved = JSON.parse(localStorage.getItem("ram_rsl_profile") || "{}");
+    if (saved.name && !el("f-rname").value) el("f-rname").value = saved.name;
+    if (saved.phone && !el("f-rphone").value) el("f-rphone").value = saved.phone;
+    if (saved.shopeepay && el("f-spay") && !el("f-spay").value) el("f-spay").value = saved.shopeepay;
+  } catch (e) {}
+  toggleShipMode();
+  toggleCodNote();
+  renderCartSummary();
+  el("co-modal").classList.add("show");
+}
+function closeCheckout(){ el("co-modal").classList.remove("show"); }
+
+function buildOrderMessage(){
+  const st = getCartStats();
+  if (!st.count) { toast("Keranjang masih kosong."); return null; }
+  const rName = el("f-rname").value.trim();
+  const rPhone = el("f-rphone").value.trim();
+  const shipMode = el("f-ship-mode").value;
+  const bName = el("f-bname").value.trim();
+  const bPhone = el("f-bphone").value.trim();
+  const bAddr = el("f-baddr").value.trim();
+  const bMaps = el("f-bmaps").value.trim();
+  const delDate = el("f-date").value;
+  const pay = el("f-pay").value;
+  const note = el("f-note").value.trim();
+
+  if (!rName || !rPhone) { toast("Isi Nama & No. HP Reseller dulu."); return null; }
+  if (shipMode === "dropship" && (!bName || !bPhone || !bAddr)) {
+    toast("Lengkapi Nama, No. HP, dan Alamat Pembeli."); return null;
+  }
+  const spay = el("f-spay") ? el("f-spay").value.trim() : "";
+  try { localStorage.setItem("ram_rsl_profile", JSON.stringify({ name: rName, phone: rPhone, shopeepay: spay })); } catch (e) {}
+
+  const lines = [
+    "*ORDER RESELLER / DROPSHIP*",
+    "Pengirim (Reseller): " + rName + " (" + rPhone + ")",
+    "Pengiriman: " + (shipMode === "dropship" ? "Dropship ke Pembeli" : "Kirim ke Rumah Reseller / Ambil Sendiri"),
+    "--------------------------------"
+  ];
+  st.lines.forEach(x => {
+    lines.push("- " + x.p.name + (x.po ? " [PO]" : "") + " x " + x.qty + " = " + rupiah(x.lt) + " (@" + rupiah(x.rp) + ")");
+  });
+  lines.push("--------------------------------");
+  lines.push("*Total Modal: " + rupiah(st.total) + "* (belum ongkir)");
+  lines.push("Bayar ke Pusat: " + pay);
+  if (pay.toUpperCase().includes("COD")) {
+    lines.push("*(Catatan: COD via kurir toko wajib bayar ongkir di muka sebelum kirim)*");
+    const sellVal = el("f-sell-total") ? Number(el("f-sell-total").value || 0) : 0;
+    if (sellVal > 0) {
+      lines.push("Harga Jual COD ke Pembeli: " + rupiah(sellVal));
+      lines.push("Estimasi Selisih Harga (Transfer ShopeePay): " + rupiah(sellVal - st.total));
+    }
+    if (spay) lines.push("ShopeePay Selisih Harga COD: " + spay);
+  }
+  if (delDate) lines.push("Tanggal Kirim: " + delDate.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1"));
+  if (shipMode === "dropship") {
+    lines.push("--------------------------------");
+    lines.push("*DATA PENERIMA (PEMBELI):*");
+    lines.push("Nama: " + bName);
+    lines.push("No. HP: " + bPhone);
+    lines.push("Alamat: " + bAddr);
+    if (bMaps) lines.push("Shareloc: " + bMaps);
+  }
+  if (note) lines.push("Catatan: " + note);
+  return lines.join("\n");
+}
+
+function submitResellerWa(){
+  const msg = buildOrderMessage();
+  if (!msg) return;
+  const adminWa = getWaDigits(CONFIG.ADMIN_WA || "6283190382765");
+  const url = "https://api.whatsapp.com/send?phone=" + adminWa + "&text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
+}
+
+function copyOrderText(){
+  const msg = buildOrderMessage();
+  if (!msg) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => toast("Teks orderan disalin ✓")).catch(() => toast("Gagal menyalin otomatis."));
+  } else {
+    toast("Browser tidak mendukung salin otomatis.");
+  }
+}
+
+
+function verifyLogin(phone, pin, silent){
+  const errEl = el("lg-err"), btn = el("lg-btn");
+  if(!silent){ errEl.style.display = "none"; btn.disabled = true; btn.textContent = "Memeriksa akses..."; }
+  fetch(ADMIN_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "rpc", fn: "checkResellerAccess", args: [phone, pin] })
+  })
+  .then(r => r.json())
+  .then(json => {
+    btn.disabled = false; btn.textContent = "Masuk Portal Reseller";
+    const res = json && json.ok ? json.data : null;
+    if(!res || !res.ok){
+      localStorage.removeItem("ram_rsl_auth");
+      el("login-gate").style.display = "flex";
+      if(!silent){
+        errEl.textContent = (res && res.error) ? res.error : ((json && json.error) ? json.error : "Gagal memeriksa akses.");
+        errEl.style.display = "block";
+      }
+      return;
+    }
+    ACTIVE_RESELLER = res.reseller;
+    try {
+      localStorage.setItem("ram_rsl_auth", JSON.stringify({ phone, pin }));
+      localStorage.setItem("ram_rsl_profile", JSON.stringify({ name: ACTIVE_RESELLER.name || "", phone: ACTIVE_RESELLER.phone || "" }));
+    } catch (e) {}
+    if(el("f-rname") && !el("f-rname").value) el("f-rname").value = ACTIVE_RESELLER.name || "";
+    if(el("f-rphone") && !el("f-rphone").value) el("f-rphone").value = ACTIVE_RESELLER.phone || "";
+    el("login-gate").style.display = "none";
+    loadLive();
+  })
+  .catch(() => {
+    btn.disabled = false; btn.textContent = "Masuk Portal Reseller";
+    if(!silent){
+      errEl.textContent = "Gagal terhubung ke server. Periksa internet.";
+      errEl.style.display = "block";
+    }
+  });
+}
+
+let tncMustAccept = false;
+function openTnc(requireAccept){
+  tncMustAccept = !!requireAccept;
+  el("tnc-close").style.display = tncMustAccept ? "none" : "inline-block";
+  el("tnc-modal").classList.add("show");
+}
+function closeTnc(){
+  if(tncMustAccept) return;
+  el("tnc-modal").classList.remove("show");
+}
+function acceptTnc(){
+  try { localStorage.setItem("ram_rsl_tnc_ok", "1"); } catch (e) {}
+  if(el("lg-tnc")) el("lg-tnc").checked = true;
+  tncMustAccept = false;
+  el("tnc-close").style.display = "inline-block";
+  el("tnc-modal").classList.remove("show");
+}
+
+function doResellerLogin(){
+  if(!el("lg-tnc").checked){
+    el("lg-err").textContent = "Centang persetujuan Syarat & Ketentuan Reseller dulu.";
+    el("lg-err").style.display = "block";
+    openTnc(false);
+    return;
+  }
+  const phone = el("lg-phone").value.trim();
+  const pin = el("lg-pin").value.trim();
+  if(!phone || !pin){
+    el("lg-err").textContent = "Isi No. HP dan Kode PIN.";
+    el("lg-err").style.display = "block";
+    return;
+  }
+  verifyLogin(phone, pin, false);
+}
+
+function logoutReseller(){
+  try { localStorage.removeItem("ram_rsl_auth"); } catch (e) {}
+  ACTIVE_RESELLER = null;
+  CART = {};
+  updateBar();
+  el("login-gate").style.display = "flex";
+}
+
+try {
+  const tncOk = localStorage.getItem("ram_rsl_tnc_ok") === "1";
+  if(el("lg-tnc")) el("lg-tnc").checked = tncOk;
+  const savedAuth = JSON.parse(localStorage.getItem("ram_rsl_auth") || "null");
+  if(savedAuth && savedAuth.phone && savedAuth.pin){
+    el("lg-phone").value = savedAuth.phone;
+    el("lg-pin").value = savedAuth.pin;
+    verifyLogin(savedAuth.phone, savedAuth.pin, true);
+  }
+  if(!tncOk){
+    openTnc(true);
+  }
+} catch (e) {}
+
+</script>
+</body>
+</html>
