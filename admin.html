@@ -362,6 +362,7 @@ const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyC_EB1rlGt2BCeN46c
     <button class="tab" id="tab-btn-products" onclick="switchTab('products')">🧁 Produk</button>
     <button class="tab" id="tab-btn-promos" onclick="switchTab('promos')">🎉 Promo</button>
     <button class="tab" id="tab-btn-partners" onclick="switchTab('partners')">🏪 Mitra</button>
+    <button class="tab" id="tab-btn-resellers" onclick="switchTab('resellers')">🤝 Reseller</button>
     <button class="tab" id="tab-btn-settings" onclick="switchTab('settings')">⚙️ Toko</button>
   </div>
 
@@ -535,6 +536,28 @@ const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyC_EB1rlGt2BCeN46c
       </div>
     </div>
     <div id="partners-list"></div>
+  </div>
+
+  <!-- TAB RESELLER & VERIFIKASI PIN -->
+  <div class="section hidden" id="tab-resellers">
+    <div class="card" style="background:#f0fdf4;border:1px solid #bbf7d0">
+      <div style="font-weight:800;font-size:14px;color:#0f6e4f;margin-bottom:4px">🤝 Verifikasi Reseller & Kode PIN</div>
+      <div style="font-size:12px;color:#374151;line-height:1.45">
+        Hanya reseller dengan status <b>Disetujui</b> yang bisa login ke halaman <b>reseller.html</b>. Sistem otomatis mengecek apakah No. HP tersebut pernah memiliki pesanan <b>Selesai</b> dengan pengantaran <b>kurir toko</b>.
+      </div>
+      <button class="btn-primary" style="margin-top:10px" onclick="openResellerModal(0)">+ Tambah Data Reseller</button>
+    </div>
+    <div class="card" style="background:#eff6ff;border:1px solid #bfdbfe">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:800;font-size:14px;color:#1e40af">🎟️ Kode Referral Pendaftaran (1× Pakai)</div>
+          <div style="font-size:11.5px;color:#374151;line-height:1.4">Buat kode acak lalu kirim ke WA calon reseller. Saat checkout di web utama dengan kode ini, datanya otomatis masuk daftar <b>Menunggu</b>.</div>
+        </div>
+        <button class="btn-primary" style="width:auto;padding:8px 12px;font-size:12px;background:#1d4ed8;margin-top:0" onclick="createRefCode()">🎲 Buat Kode Acak</button>
+      </div>
+      <div id="ref-codes-list" style="margin-top:8px"></div>
+    </div>
+    <div id="resellers-list"></div>
   </div>
 
   <div class="section hidden" id="tab-settings">
@@ -1126,6 +1149,7 @@ function loadAdminData(){
       STATE = res;
       if(!Array.isArray(STATE.orders)) STATE.orders = [];
       if(!Array.isArray(STATE.partners)) STATE.partners = [];
+      if(!Array.isArray(STATE.resellers)) STATE.resellers = [];
       if(!Array.isArray(STATE.products)) STATE.products = [];
       if(!Array.isArray(STATE.promos)) STATE.promos = [];
       if(!Array.isArray(STATE.discounts)) STATE.discounts = [];
@@ -1142,7 +1166,7 @@ function loadAdminData(){
 
 function switchTab(name){
   CURRENT_TAB = name;
-  ["orders","products","promos","partners","settings"].forEach(t => {
+  ["orders","products","promos","partners","resellers","settings"].forEach(t => {
     el("tab-" + t).classList.toggle("hidden", t !== name);
     el("tab-btn-" + t).classList.toggle("active", t === name);
   });
@@ -1168,6 +1192,7 @@ function renderAll(){
   renderDiscounts();
   renderPromos();
   renderPartners();
+  if(typeof renderResellers === "function") renderResellers();
   fillSettingsForm();
   fillCategoriesDatalist();
 }
@@ -2972,6 +2997,232 @@ function saveSettings(){
     });
 }
 
+
+/* ==================================================
+ * RESELLER TERDAFTAR, VERIFIKASI & KIRIM PIN VIA WA
+ * ================================================== */
+function getResellerPortalUrl(){
+  const c = STATE.config || {};
+  let base = String(c.STORE_SITE_URL || "https://bolujadul.github.io/Rassaki-anak-mama/").trim();
+  base = base.split("?")[0].split("#")[0].replace(/\/+(invoice|index|reseller)\.html\/?$/i, "/");
+  if(!base.endsWith("/")) base += "/";
+  return base + "reseller.html";
+}
+
+function getStoreUrl(){
+  const c = STATE.config || {};
+  let base = String(c.STORE_SITE_URL || "https://bolujadul.github.io/Rassaki-anak-mama/").trim();
+  base = base.split("?")[0].split("#")[0].replace(/\/+(invoice|index|reseller)\.html\/?$/i, "/");
+  if(!base.endsWith("/")) base += "/";
+  return base;
+}
+
+function renderRefCodes(){
+  const box = el("ref-codes-list");
+  if(!box) return;
+  const list = Array.isArray(STATE.refCodes) ? STATE.refCodes : [];
+  if(!list.length){
+    box.innerHTML = '<div style="font-size:12px;color:#6b7280;padding:4px 0">Belum ada kode referral aktif. Klik <b>🎲 Buat Kode Acak</b> saat ada calon reseller yang chat.</div>';
+    return;
+  }
+  box.innerHTML = list.map(code => {
+    const msg = "Halo Kak, untuk mendaftar sebagai reseller *Rasaki Anak Mama*, silakan belanja pertama kali melalui web kami dengan *pengantaran kurir toko* dan masukkan kode referral ini saat checkout:\n\nLink Toko: " + getStoreUrl() + "\nKode Referral: *" + code + "*\n\nSetelah pesanan selesai diantar, Admin akan memverifikasi dan mengirimkan link portal serta PIN login reseller.";
+    const waUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:7px 9px;margin-top:6px">
+        <b style="letter-spacing:1px;color:#1e3a8a;font-size:13.5px">${esc(code)}</b>
+        <div style="display:flex;gap:5px">
+          <button class="btn-soft" style="padding:5px 8px;font-size:11.5px;margin:0" onclick="copyText('${esc(code)}')">📋 Salin</button>
+          <a class="btn-primary" style="padding:5px 9px;font-size:11.5px;margin:0;width:auto;background:#16a34a;text-decoration:none" target="_top" href="${waUrl}">💬 Kirim WA</a>
+          <button class="btn-soft" style="padding:5px 8px;font-size:11.5px;margin:0;color:#b91c1c" onclick="removeRefCode('${esc(code)}')">✕</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function createRefCode(){
+  google.script.run
+    .withSuccessHandler(res => {
+      STATE.refCodes = (res && res.refCodes) ? res.refCodes : [];
+      renderRefCodes();
+      toast("Kode referral dibuat: " + (res && res.code ? res.code : ""), 3000);
+    })
+    .withFailureHandler(err => toast("Gagal: " + (err && err.message ? err.message : err), 3500))
+    .generateResellerRefCode();
+}
+
+function removeRefCode(code){
+  google.script.run
+    .withSuccessHandler(res => {
+      STATE.refCodes = (res && res.refCodes) ? res.refCodes : [];
+      renderRefCodes();
+      toast("Kode dihapus ✓");
+    })
+    .withFailureHandler(err => toast("Gagal: " + (err && err.message ? err.message : err), 3500))
+    .deleteResellerRefCode(code);
+}
+
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(() => toast("Disalin: " + txt)).catch(() => toast("Gagal menyalin."));
+  } else {
+    toast("Browser tidak mendukung salin otomatis.");
+  }
+}
+
+function renderResellers(){
+  renderRefCodes();
+  const box = el("resellers-list");
+  if(!box) return;
+  const list = Array.isArray(STATE.resellers) ? STATE.resellers : [];
+  if(!list.length){
+    box.innerHTML = '<div class="card" style="text-align:center;color:#6b7280;font-size:13px">Belum ada data reseller. Tekan <b>+ Tambah Data Reseller</b> untuk mendaftarkan reseller baru.</div>';
+    return;
+  }
+  box.innerHTML = list.map(r => {
+    const stColor = r.status === "Disetujui" ? "#dcfce7;color:#166534" : (r.status === "Nonaktif" ? "#f3f4f6;color:#4b5563" : "#fef3c7;color:#92400e");
+    const verBadge = r.isVerified
+      ? `<span style="display:inline-block;padding:2px 8px;border-radius:99px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700">✓ Terverifikasi (${esc(r.verifiedOrderCode)})</span>`
+      : `<span style="display:inline-block;padding:2px 8px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700">Belum ada order kurir selesai</span>`;
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="min-width:0">
+            <div style="font-weight:800;font-size:15px">${esc(r.name)}</div>
+            <div style="font-size:12.5px;color:#374151;margin-top:2px">📱 ${esc(r.phone)} • PIN: <b style="letter-spacing:1px">${esc(r.pin)}</b> • Diskon <b>${Number(r.discountPct ?? 15)}%</b></div>
+            ${r.address ? `<div style="font-size:12px;color:#6b7280;margin-top:2px">📍 ${esc(r.address)}</div>` : ""}
+            <div style="margin-top:6px">${verBadge}</div>
+          </div>
+          <span style="padding:3px 9px;border-radius:99px;background:${stColor};font-size:11px;font-weight:800;white-space:nowrap">${esc(r.status)}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          ${r.status !== "Disetujui"
+            ? (r.isVerified
+                ? `<button class="btn-primary" style="flex:1;padding:9px;font-size:12.5px" onclick="approveAndSendWaReseller(${r.id})">✅ Setujui &amp; Buat PIN</button>`
+                : `<button class="btn-soft" style="flex:1;padding:9px;font-size:12px;color:#991b1b;background:#fef2f2;border-color:#fecaca;cursor:not-allowed" onclick="toast('Belum bisa disetujui: No. HP ini belum punya pesanan Selesai dengan kurir toko.', 3500)">🔒 Menunggu Order Kurir</button>`)
+            : `<button class="btn-primary" style="flex:1;padding:9px;font-size:12.5px" onclick="sendResellerAccessWa(${r.id})">💬 Kirim Link &amp; PIN WA</button>`}
+          <button class="btn-soft" style="padding:9px 12px;font-size:12.5px" onclick="openResellerModal(${r.id})">✏️</button>
+          <button class="btn-soft" style="padding:9px 12px;font-size:12.5px;color:#b91c1c" onclick="confirmDeleteReseller(${r.id})">🗑️</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function openResellerModal(id){
+  if(id){
+    const r = (STATE.resellers || []).find(x => x.id === id);
+    if(!r) return;
+    el("reseller-modal-title").textContent = "Edit Reseller";
+    el("rs-id").value = r.id;
+    el("rs-verified-code").value = r.verifiedOrderCode || "";
+    el("rs-name").value = r.name || "";
+    el("rs-phone").value = r.phone || "";
+    el("rs-address").value = r.address || "";
+    el("rs-pin").value = r.pin || "";
+    el("rs-disc").value = (r.discountPct === undefined || r.discountPct === null) ? 15 : r.discountPct;
+    el("rs-status").value = r.status || "Menunggu";
+  } else {
+    el("reseller-modal-title").textContent = "Tambah Reseller";
+    el("rs-id").value = "";
+    el("rs-verified-code").value = "";
+    el("rs-name").value = "";
+    el("rs-phone").value = "";
+    el("rs-address").value = "";
+    el("rs-pin").value = String(Math.floor(100000 + Math.random() * 900000));
+    el("rs-disc").value = 15;
+    el("rs-status").value = "Menunggu";
+  }
+  el("reseller-modal").classList.add("show");
+}
+
+function submitReseller(){
+  const name = el("rs-name").value.trim();
+  const phone = el("rs-phone").value.trim();
+  if(!name || !phone){ toast("Nama & No. HP reseller wajib diisi."); return; }
+  el("btn-save-reseller").disabled = true;
+  google.script.run
+    .withSuccessHandler(res => {
+      el("btn-save-reseller").disabled = false;
+      STATE.resellers = res.resellers || [];
+      closeModal("reseller-modal");
+      renderResellers();
+      toast("Data reseller disimpan ✓");
+    })
+    .withFailureHandler(err => {
+      el("btn-save-reseller").disabled = false;
+      toast("Gagal: " + (err && err.message ? err.message : err), 3500);
+    })
+    .saveReseller({
+      id: el("rs-id").value ? Number(el("rs-id").value) : 0,
+      name, phone,
+      address: el("rs-address").value.trim(),
+      pin: el("rs-pin").value.trim(),
+      discountPct: el("rs-disc").value === "" ? 15 : Number(el("rs-disc").value),
+      status: el("rs-status").value,
+      verifiedOrderCode: el("rs-verified-code").value.trim()
+    });
+}
+
+function approveAndSendWaReseller(id){
+  toast("Menyetujui reseller...");
+  google.script.run
+    .withSuccessHandler(res => {
+      STATE.resellers = res.resellers || [];
+      renderResellers();
+      toast("Reseller disetujui ✓");
+      sendResellerAccessWa(id);
+    })
+    .withFailureHandler(err => toast("Gagal: " + (err && err.message ? err.message : err), 3500))
+    .approveReseller(id);
+}
+
+function sendResellerAccessWa(id){
+  const r = (STATE.resellers || []).find(x => x.id === id);
+  if(!r) return;
+  const waNum = getWaPhoneDigits_(r.phone);
+  if(!waNum){ toast("No. HP reseller tidak valid."); return; }
+  const c = STATE.config || {};
+  const storeName = c.STORE_NAME || "Rasaki Anak Mama";
+  const url = getResellerPortalUrl();
+  const lines = [
+    "Halo Kak " + (r.name || "") + ",",
+    "Akun reseller Anda di *" + storeName + "* sudah *DISETUJUI*.",
+    "",
+    "Gunakan link & akses berikut untuk cek stok live dan order harga reseller:",
+    "Link: " + url,
+    "No. HP: " + r.phone,
+    "Kode PIN: *" + r.pin + "*",
+    "Diskon Reseller: *" + Number(r.discountPct ?? 15) + "%*",
+    "",
+    "Catatan penting:",
+    "• Harap baca & setujui Syarat & Ketentuan saat membuka link.",
+    "• Pesanan COD via kurir toko: ongkir wajib dibayar di muka sebelum dikirim.",
+    "• Untuk COD harga jual sendiri, selisih harga (keuntungan) ditransfer ke ShopeePay reseller setelah pesanan selesai.",
+    "",
+    "Mohon simpan link & PIN ini dengan baik (khusus reseller terdaftar)."
+  ];
+  PENDING_WA_TEXT = lines.join("\n");
+  const enc = encodeURIComponent(PENDING_WA_TEXT);
+  if(el("wp-title")) el("wp-title").textContent = "Kirim Akses Reseller";
+  if(el("wp-desc")) el("wp-desc").innerHTML = "Penerima: <b>" + esc(r.name) + "</b> (" + esc(r.phone) + ")";
+  if(el("wp-preview")) el("wp-preview").value = PENDING_WA_TEXT;
+  if(el("wp-wa-link")) el("wp-wa-link").href = "https://api.whatsapp.com/send?phone=" + waNum + "&text=" + enc;
+  if(el("wp-wa-intent")) el("wp-wa-intent").href = "whatsapp://send?phone=" + waNum + "&text=" + enc;
+  if(el("wa-prompt-modal")) el("wa-prompt-modal").classList.add("show");
+}
+
+function confirmDeleteReseller(id){
+  if(!confirm("Hapus data reseller ini?")) return;
+  google.script.run
+    .withSuccessHandler(res => {
+      STATE.resellers = res.resellers || [];
+      renderResellers();
+      toast("Reseller dihapus ✓");
+    })
+    .withFailureHandler(err => toast("Gagal: " + (err && err.message ? err.message : err), 3500))
+    .deleteReseller(id);
+}
+
 loadAdminData();
 </script>
 <script>
@@ -2981,5 +3232,40 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<!-- MODAL TAMBAH/EDIT RESELLER -->
+<div class="modal-bg" id="reseller-modal" onclick="if(event.target===this)closeModal('reseller-modal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="reseller-modal-title">Tambah Reseller</h3><button class="btn-close" onclick="closeModal('reseller-modal')">✕</button></div>
+    <input type="hidden" id="rs-id">
+    <input type="hidden" id="rs-verified-code">
+    <div class="field"><label>Nama Reseller / Toko *</label><input type="text" id="rs-name" placeholder="Contoh: Dapur Dina"></div>
+    <div class="field"><label>No. HP WhatsApp Reseller *</label><input type="tel" id="rs-phone" placeholder="08xxxxxxxxxx"></div>
+    <div class="field"><label>Alamat Lengkap Reseller</label><textarea id="rs-address" placeholder="Alamat pengantaran / domisili reseller"></textarea></div>
+    <div class="row2">
+      <div class="field">
+        <label>Kode PIN Login</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="rs-pin" placeholder="6 digit" style="flex:1">
+          <button type="button" class="btn-soft" onclick="el('rs-pin').value=String(Math.floor(100000+Math.random()*900000))" title="Acak PIN">🎲</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Diskon Reseller (%)</label>
+        <input type="number" id="rs-disc" min="0" max="90" value="15" placeholder="15">
+      </div>
+    </div>
+    <div class="field">
+      <label>Status Akses</label>
+      <select id="rs-status">
+        <option value="Menunggu">Menunggu (belum bisa akses)</option>
+        <option value="Disetujui">Disetujui (bisa login reseller.html)</option>
+        <option value="Nonaktif">Nonaktif (akses dikunci)</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="btn-save-reseller" onclick="submitReseller()">💾 Simpan Data Reseller</button>
+  </div>
+</div>
+
 </body>
 </html>
