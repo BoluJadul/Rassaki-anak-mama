@@ -783,7 +783,8 @@ window.foodRender = function(){
   el("food-menus").innerHTML = list.map(m => {
     const eff = effectivePrice(m), hasPromo = eff < m.price;
     const pct = hasPromo ? Math.round((1 - eff / m.price) * 100) : 0;
-    const qtyInfo = (m.stock && m.stockQty !== null && m.stockQty !== undefined) ? ` (${m.stockQty})` : "";
+    const isPO = !!(m.stock && m.stockQty !== null && m.stockQty !== undefined && Number(m.stockQty) <= 0);
+    const qtyInfo = (m.stock && !isPO && m.stockQty !== null && m.stockQty !== undefined) ? ` (${m.stockQty})` : "";
     return `
       <div class="item">
         ${hasPromo ? `<span class="disc-tag">-${pct}%</span>` : ""}
@@ -792,7 +793,7 @@ window.foodRender = function(){
         <div class="info">
           <h4>${escapeHTML(m.name)}</h4>
           <div class="price">${hasPromo ? `<span class="old-price">${rupiah(m.price)}</span>` : ""}${rupiah(eff)}</div>
-          <div class="stock ${m.stock?'':'out'}">${m.stock ? '● Tersedia' + qtyInfo : '● Habis'}</div>
+          <div class="stock ${m.stock?'':'out'}"${isPO ? ' style="color:#0369a1;font-weight:800"' : ''}>${!m.stock ? '● Habis' : (isPO ? '● Stok PO' : '● Tersedia' + qtyInfo)}</div>
           ${(() => {
             const ev1 = getEventDiscountForProduct(m, 1);
             if(ev1) return `<div style="display:inline-block;margin-top:4px;margin-right:3px;padding:2px 7px;border-radius:99px;background:#fef08a;color:#854d0e;font-size:10px;font-weight:700">⚡ ${escapeHTML(ev1.name)}</div>`;
@@ -812,8 +813,8 @@ window.foodRender = function(){
             return "";
           })()}
           ${(m.shipPromo && m.shipPromo.type === "free") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700">🚚 FREE ONGKIR${(Number(m.shipPromo.discount) > 0 || Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000) > 0) ? ' s/d ' + rupiah(Number(m.shipPromo.discount) > 0 ? Number(m.shipPromo.discount) : Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000)) : ''}${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : ((m.shipPromo && m.shipPromo.type === "discount") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700">💸 DISKON ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : '')}
-          <button class="add" ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${m.stock ? '+ Booking' : 'Stok Habis'}</button>
-          <div class="sub2">${escapeHTML(CONFIG.DELIVERY_TEXT || "")}</div>
+          <button class="add"${isPO ? ' style="background:#0369a1"' : ''} ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${!m.stock ? 'Stok Habis' : (isPO ? '+ Pesan PO' : '+ Booking')}</button>
+          <div class="sub2">${isPO ? 'Dikirim Esok Hari' : escapeHTML(CONFIG.DELIVERY_TEXT || "")}</div>
         </div>
       </div>
     `;
