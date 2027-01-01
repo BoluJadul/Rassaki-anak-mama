@@ -104,6 +104,7 @@
 #food-app .item{background:white;border-radius:15px;overflow:hidden;box-shadow:0 2px 8px #00000008;min-width:0;position:relative;}
 #food-app .item img{width:100%;height:130px;object-fit:cover;background:#eee;display:block;}
 #food-app .disc-tag{position:absolute;top:8px;left:8px;background:#e11d48;color:#fff;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:6px;}
+#food-app .po-tag{position:absolute;top:8px;right:8px;background:#0369a1;color:#fff;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18);z-index:2;}
 #food-app .info{padding:10px}
 #food-app .item h4{font-size:14px;margin:0 0 6px;line-height:1.4;}
 #food-app .price{font-weight:bold;color:#0f6e4f;font-size:14px;}
@@ -779,7 +780,18 @@ window.foodCategory = c => { category = c; foodCategories(); foodRender(); };
 
 window.foodRender = function(){
   const q = el("food-search").value.toLowerCase();
-  const list = menus.filter(m => (category==="Semua" || m.category===category) && m.name.toLowerCase().includes(q));
+  const isItemPO = m => !!(m.stock && m.stockQty !== null && m.stockQty !== undefined && Number(m.stockQty) <= 0);
+  const rankItem = m => !m.stock ? 2 : (isItemPO(m) ? 1 : 0);
+  const list = menus
+    .filter(m => (category==="Semua" || m.category===category) && m.name.toLowerCase().includes(q))
+    .slice()
+    .sort((a, b) => {
+      const ra = rankItem(a), rb = rankItem(b);
+      if(ra !== rb) return ra - rb;
+      const pa = effectivePrice(a), pb = effectivePrice(b);
+      if(pa !== pb) return pa - pb;
+      return String(a.name || "").localeCompare(String(b.name || ""), "id");
+    });
   el("food-menus").innerHTML = list.map(m => {
     const eff = effectivePrice(m), hasPromo = eff < m.price;
     const pct = hasPromo ? Math.round((1 - eff / m.price) * 100) : 0;
@@ -788,6 +800,7 @@ window.foodRender = function(){
     return `
       <div class="item">
         ${hasPromo ? `<span class="disc-tag">-${pct}%</span>` : ""}
+        ${isPO ? `<span class="po-tag">Pre-Order</span>` : ""}
         <img src="${escapeHTML(m.image)}" alt="${escapeHTML(m.name)}" loading="lazy"
           onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Food+Menu'">
         <div class="info">
@@ -813,7 +826,7 @@ window.foodRender = function(){
             return "";
           })()}
           ${(m.shipPromo && m.shipPromo.type === "free") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700">🚚 FREE ONGKIR${(Number(m.shipPromo.discount) > 0 || Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000) > 0) ? ' s/d ' + rupiah(Number(m.shipPromo.discount) > 0 ? Number(m.shipPromo.discount) : Number(CONFIG.FREE_SHIPPING_MAX_CAP ?? 7000)) : ''}${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : ((m.shipPromo && m.shipPromo.type === "discount") ? `<div style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700">💸 DISKON ONGKIR${Number(m.shipPromo.minQty) > 1 ? ' (min ' + Number(m.shipPromo.minQty) + ')' : ''}</div>` : '')}
-          <button class="add"${isPO ? ' style="background:#0369a1"' : ''} ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${!m.stock ? 'Stok Habis' : (isPO ? '+ Pesan PO' : '+ Booking')}</button>
+          <button class="add"${isPO ? ' style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd"' : ''} ${m.stock?'':'disabled'} onclick="foodAdd(${m.id})">${!m.stock ? 'Stok Habis' : 'Pesan'}</button>
           <div class="sub2">${isPO ? 'Dikirim Esok Hari' : escapeHTML(CONFIG.DELIVERY_TEXT || "")}</div>
         </div>
       </div>
