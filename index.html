@@ -286,6 +286,10 @@
         <option>QRIS</option>
       </select>
     </div>
+    <div class="field">
+      <label>Kode Referral Reseller (opsional)</label>
+      <input type="text" id="food-ref-code" placeholder="Kosongkan jika bukan mendaftar reseller (mis. RSL-4829)" style="text-transform:uppercase">
+    </div>
     <div id="food-co-ws-info" style="display:none;margin:10px 0;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4"></div>
     <div id="food-co-ship-promo" style="display:none;margin:8px 0;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4"></div>
     <div class="totals">
@@ -1426,6 +1430,7 @@ function foodBuildReceipt(){
     subtotal,
     total,
     paymentMethod: payment,
+    referralCode: (el("food-ref-code") ? el("food-ref-code").value.trim().toUpperCase() : ""),
     note: note === "-" ? "" : note,
     items: payloadItems
   };
