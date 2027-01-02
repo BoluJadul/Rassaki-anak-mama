@@ -875,6 +875,16 @@ const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyC_EB1rlGt2BCeN46c
       <div><b>Status Stok Tersedia</b><span>Matikan jika produk sedang habis.</span></div>
       <label class="switch"><input type="checkbox" id="p-stock" checked><span class="slider"></span></label>
     </div>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin:8px 0">
+      <div class="switch-row" style="margin:0;padding:0;border:0;background:transparent">
+        <div><b style="color:#0f6e4f">🤝 Tampilkan di Portal Reseller</b><span>Centang agar produk ini muncul di reseller.html.</span></div>
+        <label class="switch"><input type="checkbox" id="p-rsl-enabled" checked><span class="slider"></span></label>
+      </div>
+      <div class="field" style="margin:8px 0 0">
+        <label style="color:#065f46">Harga Modal Reseller Khusus (Rp, opsional)</label>
+        <input type="number" id="p-rsl-price" placeholder="Kosong = ikut diskon % global reseller">
+      </div>
+    </div>
     <div class="field"><label>Deskripsi Singkat (opsional)</label><textarea id="p-desc"></textarea></div>
     <div class="field">
       <label>Pilihan Topping (opsional)</label>
@@ -1753,6 +1763,9 @@ function openProductModal(id){
     el("p-category").value = p.category;
     el("p-stock-qty").value = (p.stockQty === null || p.stockQty === undefined) ? "" : p.stockQty;
     el("p-stock").checked = !!p.stock; el("p-image").value = p.image || "";
+    const _rr = (STATE.resellerRules && STATE.resellerRules[String(p.id)]) || {};
+    el("p-rsl-enabled").checked = _rr.enabled !== false;
+    el("p-rsl-price").value = (_rr.price && Number(_rr.price) > 0) ? Number(_rr.price) : "";
     el("p-desc").value = p.description || "";
     updatePreviewFromUrl();
     (p.toppings || []).forEach(t => addToppingRow(t.name, t.price));
@@ -1768,6 +1781,8 @@ function openProductModal(id){
     el("p-id").value = ""; el("p-name").value = ""; el("p-price").value = "";
     el("p-promo-price").value = ""; el("p-category").value = "Bolu Oven";
     el("p-stock-qty").value = ""; el("p-stock").checked = true;
+    el("p-rsl-enabled").checked = true;
+    el("p-rsl-price").value = "";
     el("p-image").value = ""; el("p-desc").value = "";
     el("p-preview").style.display = "none";
     el("p-ship-promo-type").value = "";
@@ -1874,7 +1889,7 @@ function submitProduct(){
   el("btn-save-prod").disabled = true;
   google.script.run
     .withSuccessHandler(res => {
-      STATE.products = res.products; el("btn-save-prod").disabled = false;
+      STATE.products = res.products; if(res.resellerRules) STATE.resellerRules = res.resellerRules; el("btn-save-prod").disabled = false;
       closeModal("prod-modal"); renderAll(); toast("Produk disimpan ✓");
     })
     .withFailureHandler(err => { el("btn-save-prod").disabled = false; toast("Gagal: " + err.message, 3500); })
@@ -1883,7 +1898,7 @@ function submitProduct(){
       name, price, promoPrice: Number(el("p-promo-price").value || 0),
       category: el("p-category").value.trim() || "Lainnya",
       stockQty: el("p-stock-qty").value.trim() === "" ? "" : Number(el("p-stock-qty").value),
-      stock: el("p-stock").checked, image: el("p-image").value.trim(),
+      stock: el("p-stock").checked, resellerEnabled: el("p-rsl-enabled").checked, resellerPrice: el("p-rsl-price").value.trim() === "" ? 0 : Number(el("p-rsl-price").value), image: el("p-image").value.trim(),
       description: el("p-desc").value.trim(), toppings,
       wholesale: Array.from(document.querySelectorAll("#p-wholesale-wrap .topping-row")).map(row => ({
         minQty: Number(row.querySelector(".pw-qty").value || 0),
