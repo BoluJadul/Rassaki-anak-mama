@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -271,6 +272,7 @@ const RESELLER_CUSTOM_PRICES = {
 
 let CONFIG = { STORE_NAME: "Rasaki Anak Mama", ADMIN_WA: "6283190382765", BRAND_ICON: "🍩" };
 let ACTIVE_RESELLER = null;
+let RESELLER_RULES = {};
 let PRODUCTS = [];
 let CART = {};
 let CAT = "Semua";
@@ -290,6 +292,8 @@ function isItemPO(m){
 
 function getResellerPrice(m){
   const norm = Number(m.price || 0);
+  const rule = RESELLER_RULES && RESELLER_RULES[String(m.id)];
+  if (rule && Number(rule.price) > 0) return Number(rule.price);
   const nameKey = String(m.name || "").trim();
   if (Object.prototype.hasOwnProperty.call(RESELLER_CUSTOM_PRICES, nameKey)) {
     const cp = Number(RESELLER_CUSTOM_PRICES[nameKey] || 0);
@@ -340,7 +344,11 @@ function renderProducts(){
   const q = el("r-search").value.toLowerCase();
   const rank = m => !m.stock ? 2 : (isItemPO(m) ? 1 : 0);
   const list = PRODUCTS
-    .filter(m => (CAT === "Semua" || m.category === CAT) && String(m.name || "").toLowerCase().includes(q))
+    .filter(m => {
+      const rule = RESELLER_RULES && RESELLER_RULES[String(m.id)];
+      if (rule && rule.enabled === false) return false;
+      return (CAT === "Semua" || m.category === CAT) && String(m.name || "").toLowerCase().includes(q);
+    })
     .slice()
     .sort((a, b) => {
       const ra = rank(a), rb = rank(b);
@@ -581,6 +589,7 @@ function verifyLogin(phone, pin, silent){
       return;
     }
     ACTIVE_RESELLER = res.reseller;
+    RESELLER_RULES = (res.resellerRules && typeof res.resellerRules === 'object') ? res.resellerRules : {};
     try {
       localStorage.setItem("ram_rsl_auth", JSON.stringify({ phone, pin }));
       localStorage.setItem("ram_rsl_profile", JSON.stringify({ name: ACTIVE_RESELLER.name || "", phone: ACTIVE_RESELLER.phone || "" }));
